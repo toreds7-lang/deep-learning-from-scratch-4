@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 그리드 월드 네 칸. 노란 칸이 목표. study/web/icon.svg 와 같은 그림 -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFF5E8" android:pathData="M33,33h19v19h-19zM56,33h19v19h-19zM33,56h19v19h-19z" />
-    <path android:fillColor="#F0A23B" android:pathData="M56,56h19v19h-19z" />
-</vector>

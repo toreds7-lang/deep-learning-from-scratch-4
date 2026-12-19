@@ -140,3 +140,6 @@ dmypy.json
 /deep-learning-from-scratch-4.zip
 /slides_naver.zip
 /slides/slides.zip
+
+# Phone app (kept locally, not in the repo)
+/mobile_study/
