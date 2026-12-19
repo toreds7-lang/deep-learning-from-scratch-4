@@ -135,3 +135,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Generated archives (kept locally, not in the repo)
+/deep-learning-from-scratch-4.zip
+/slides_naver.zip
+/slides/slides.zip

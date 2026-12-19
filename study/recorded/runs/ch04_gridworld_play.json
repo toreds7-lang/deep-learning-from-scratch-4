@@ -1,0 +1,1 @@
+{"base":{"stdout":"","figs":["ch04_gridworld_play__base_0.png"],"summary":"V (행=y, 열=x):\n    1.764   0.400   0.979   2.241\n    1.868    벽     0.950  -0.151\n   -0.103   0.411   0.144   1.454","error":"","seconds":0.1},"exps":{}}

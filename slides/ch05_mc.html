@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5장 몬테카를로법 · 밑바닥부터 시작하는 딥러닝 4</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/vendor/hljs/highlight.min.js"></script>
+<script defer src="assets/js/demos.js"></script>
+<script defer src="assets/js/deck.js"></script>
+</head>
+<body>
+<div class="deck" data-chapter="5장 · 몬테카를로법" data-home="index.html">
+
+<section class="slide title-slide">
+  <div class="series">밑바닥부터 시작하는 딥러닝 ❹ · 강화 학습 편 — 사내 스터디</div>
+  <div class="chapnum">CHAPTER <b>5</b></div>
+  <h1>몬테카를로법</h1>
+  <div class="subtitle">모델 없이, 경험으로 배운다 — 샘플링과 평균의 힘</div>
+  <div class="chips"><span>분포 모델 vs 샘플 모델</span><span>MC 정책 평가</span><span>ε-탐욕 · 고정값 α</span><span>MC 정책 제어</span><span>오프-정책 · 중요도 샘플링</span><span>+ 부록 A</span></div>
+  <div class="sun">🎲</div>
+  <div class="meta">→ / Space 다음 · ← 이전 · M 슬라이드 목록 · N 발표자 노트 · F 전체화면</div>
+  <aside class="notes">4장까지는 환경 모델을 안다고 가정했습니다. 이번 장부터는 모델 없이, 에이전트가 실제로 행동해서 얻은 경험(샘플)만으로 학습합니다. 이것이 진짜 '강화 학습'의 시작입니다.</aside>
+</section>
+
+<section class="slide" data-title="이번 장의 로드맵">
+  <span class="kicker">ROADMAP</span>
+  <h2>이번 장의 로드맵</h2>
+  <div class="agenda">
+    <div class="item demo-mark"><div class="n">5.1</div><div><div class="t">몬테카를로법 기초</div><div class="d">주사위 눈의 합 · 분포 모델과 샘플 모델 · 구현</div></div></div>
+    <div class="item"><div class="n">5.2</div><div><div class="t">몬테카를로법으로 정책 평가하기</div><div class="d">가치 함수 추정 · 모든 상태 · 계산 효율 개선</div></div></div>
+    <div class="item demo-mark"><div class="n">5.3</div><div><div class="t">몬테카를로법 구현</div><div class="d">step() 메서드 · 에이전트 클래스 · 실행</div></div></div>
+    <div class="item demo-mark"><div class="n">5.4</div><div><div class="t">몬테카를로법으로 정책 제어하기</div><div class="d">평가와 개선 · ε-탐욕 · 고정값 α</div></div></div>
+    <div class="item demo-mark"><div class="n">5.5</div><div><div class="t">오프-정책과 중요도 샘플링</div><div class="d">온/오프-정책 · 중요도 샘플링 · 분산 줄이기</div></div></div>
+    <div class="item"><div class="n">A</div><div><div class="t">부록 A · 오프-정책 몬테카를로법</div><div class="d">이론과 구현 (심화)</div></div></div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">5.1</div>
+  <h2>몬테카를로법 기초</h2>
+  <div class="subs"><span><i>5.1.1</i>주사위 눈의 합</span><span><i>5.1.2</i>분포 모델과 샘플 모델</span><span><i>5.1.3</i>몬테카를로법 구현</span></div>
+  <div class="hook">확률 분포를 몰라도, 여러 번 해 보고 평균을 내면 된다</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.1.1 주사위 눈의 합</span>
+  <h2>분포를 알면 기댓값을 계산할 수 있다</h2>
+  <figure class="fig sm" style="align-self:center"><img src="assets/fig/5-1.png" alt="그림 5-1 주사위 두 개의 눈의 합 전개도"></figure>
+  <figure class="fig sm mt1" style="align-self:center"><img src="assets/fig/5-2.png" style="max-height:110px" alt="그림 5-2 눈의 합 확률 분포"></figure>
+  <p class="center mt1">$\mathbb{E}[x] = \sum_x x\,p(x) = 7$ — 하지만 주사위가 10개, 100개라면? 경우의 수가 폭발한다.</p>
+  <aside class="notes">주사위 2개면 36가지라 표를 그릴 수 있지만, 개수가 늘면 경우의 수가 6의 n제곱으로 늘어납니다. 강화 학습의 환경도 마찬가지로 모든 경우를 나열하기 어렵습니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.1.2 분포 모델과 샘플 모델</span>
+  <h2>분포 모델 vs 샘플 모델</h2>
+  <div class="cols r46 mid">
+    <figure class="fig lg"><img src="assets/fig/5-3.png" alt="그림 5-3 분포 모델과 샘플 모델"></figure>
+    <div class="stack">
+      <div class="card sky"><h3>분포 모델 <span class="small">distribution model</span></h3><p class="small">확률 분포를 <b>명시적으로</b> 가진다. 기댓값을 정확히 계산할 수 있다. (4장 DP가 사용)</p></div>
+      <div class="card honey"><h3>샘플 모델 <span class="small">sample model</span></h3><p class="small"><b>샘플링만</b> 할 수 있으면 된다. 실제로 주사위를 던져 보는 것. 현실 세계·시뮬레이터가 대표적.</p></div>
+      <div class="callout sage"><span class="label">MC</span>샘플을 많이 모아 평균을 내면 기댓값에 수렴 — <b>큰 수의 법칙</b></div>
+    </div>
+  </div>
+  <aside class="notes">몬테카를로(Monte Carlo)는 모나코의 카지노 도시 이름에서 왔습니다. 무작위 샘플링으로 값을 추정하는 방법을 통칭합니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.1.3 몬테카를로법 구현</span>
+  <h2>샘플링 + 증분 평균</h2>
+  <div class="cols r55 mid">
+<pre data-file="ch05/dice.py"><code class="language-python">import numpy as np
+
+def sample(dices=2):
+    x = 0
+    for _ in range(dices):
+        x += np.random.choice([1, 2, 3, 4, 5, 6])
+    return x
+
+trial = 1000
+V, n = 0, 0
+
+for _ in range(trial):
+    s = sample()
+    n += 1
+    V += (s - V) / n   # 증분 방식
+    print(V)</code></pre>
+    <div>
+      <figure class="fig sm"><img src="assets/fig/5-4.png" alt="그림 5-4 평균을 구하는 계산식 비교"></figure>
+      <p class="small mt1">1장의 증분 평균과 같은 식. 1000번 던지면 약 7에 가까워진다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: 주사위 몬테카를로">
+  <h2 style="margin-bottom:10px">직접 돌려보기: 샘플이 늘면 참값에 다가간다</h2>
+  <div class="demo" data-demo="dice"></div>
+  <aside class="notes">‘1번’을 몇 번 눌러 처음엔 추정값이 크게 흔들리는 것을 보여 준 뒤 +1000을 누르세요. 오른쪽의 관측 빈도(샘플 모델)가 실제 확률(분포 모델)과 겹쳐 가는 모습도 함께 보세요.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">5.2</div>
+  <h2>몬테카를로법으로 정책 평가하기</h2>
+  <div class="subs"><span><i>5.2.1</i>가치 함수를 몬테카를로법으로 구하기</span><span><i>5.2.2</i>모든 상태의 가치 함수 구하기</span><span><i>5.2.3</i>몬테카를로법 계산 효율 개선</span></div>
+  <div class="hook">가치 함수 = 수익의 기댓값 → 수익을 여러 번 샘플링해서 평균</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.2.1 가치 함수를 몬테카를로법으로 구하기</span>
+  <h2>실제로 해 보고, 수익을 평균 낸다</h2>
+  <div class="cols r46 mid">
+    <div>
+      <div class="eq big">$v_\pi(s) = \mathbb{E}_\pi[G \mid S = s] \approx \dfrac{G^{(1)} + G^{(2)} + \cdots + G^{(n)}}{n}$</div>
+      <p class="small">예 ($\gamma = 1$): 첫 시도 $G^{(1)} = 1 + 0 + 2 = 3$, 두 번째 $G^{(2)} = 0 + 0 + 1 + 1 = 2$ → $V(s) = 2.5$</p>
+      <div class="callout honey"><span class="label">전제</span>수익을 계산하려면 에피소드가 <b>끝나야</b> 한다 → MC는 <b>일회성 과제</b>에만 사용</div>
+    </div>
+    <div class="cols" style="gap:12px">
+      <figure class="fig"><img src="assets/fig/5-5.png" alt="그림 5-5 에이전트의 시도"></figure>
+      <figure class="fig"><img src="assets/fig/5-6.png" alt="그림 5-6 두 번째 시도"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.2.2 모든 상태의 가치 함수 구하기</span>
+  <h2>한 번의 에피소드로 여러 상태를 평가</h2>
+  <div class="cols mid">
+    <figure class="fig sm"><img src="assets/fig/5-7.png" alt="그림 5-7 각 상태에서 출발"></figure>
+    <figure class="fig sm"><img src="assets/fig/5-8.png" alt="그림 5-8 상태 A에서 시작하여 정책에 따라 행동"></figure>
+  </div>
+  <div class="cols mt1 small">
+    <p class="center">비효율: 상태마다 따로 출발해서 수익 계산</p>
+    <p class="center">효율: A → B → C로 이어진 에피소드 하나에서 <b>A, B, C의 수익을 모두</b> 얻는다</p>
+  </div>
+  <div class="eq">$G_A = R_0 + \gamma R_1 + \gamma^2 R_2, \qquad G_B = R_1 + \gamma R_2, \qquad G_C = R_2$</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.2.3 몬테카를로법 계산 효율 개선</span>
+  <h2>뒤에서부터 계산하면 중복이 사라진다</h2>
+  <div class="cols r46 mid">
+    <figure class="fig md"><img src="assets/fig/5-9.png" alt="그림 5-9 상태 B부터의 전이"></figure>
+    <div>
+      <div class="eq" style="text-align:left">$$\begin{aligned} G_C &amp;= R_2 \\ G_B &amp;= R_1 + \gamma\, G_C \\ G_A &amp;= R_0 + \gamma\, G_B \end{aligned}$$</div>
+      <p>$G_t = R_t + \gamma\, G_{t+1}$ 관계를 이용해 <b>끝에서부터 거꾸로</b> 한 번만 훑으면 된다.</p>
+<pre class="sm"><code class="language-python">G = 0
+for state, action, reward in reversed(memory):
+    G = gamma * G + reward
+    # → 이 state의 수익 G로 V[state] 갱신</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">5.3</div>
+  <h2>몬테카를로법 구현</h2>
+  <div class="subs"><span><i>5.3.1</i>step() 메서드</span><span><i>5.3.2</i>에이전트 클래스 구현</span><span><i>5.3.3</i>몬테카를로법 실행</span></div>
+  <div class="hook">이제 에이전트는 환경 모델을 직접 보지 않는다 — step()으로 경험만 얻는다</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.3.1 step() 메서드</span>
+  <h2>환경과의 상호작용 인터페이스</h2>
+  <div class="cols r55 mid">
+<pre class="lg" data-file="common/gridworld.py"><code class="language-python">def reset(self):
+    self.agent_state = self.start_state
+    return self.agent_state
+
+def step(self, action):
+    state = self.agent_state
+    next_state = self.next_state(state, action)
+    reward = self.reward(state, action, next_state)
+    done = (next_state == self.goal_state)
+
+    self.agent_state = next_state
+    return next_state, reward, done</code></pre>
+    <div>
+      <figure class="fig md"><img src="assets/fig/5-11.png" alt="그림 5-11 코드와 수식의 대응 관계"></figure>
+      <p class="small mt1">OpenAI Gym(8장)과 같은 형태의 인터페이스: <code>reset()</code>, <code>step(action)</code> → <code>(next_state, reward, done)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.3.2 에이전트 클래스 구현</span>
+  <h2>RandomAgent: 경험을 모았다가 끝나면 평가</h2>
+  <div class="cols r64">
+<pre class="sm" data-file="ch05/mc_eval.py"><code class="language-python">class RandomAgent:
+    def __init__(self):
+        self.gamma = 0.9
+        random_actions = {0: 0.25, 1: 0.25, 2: 0.25, 3: 0.25}
+        self.pi = defaultdict(lambda: random_actions)
+        self.V = defaultdict(lambda: 0)
+        self.cnts = defaultdict(lambda: 0)
+        self.memory = []
+    def get_action(self, state): ...  # π에 따라 샘플링
+    def add(self, state, action, reward):
+        self.memory.append((state, action, reward))
+
+    def eval(self):
+        G = 0
+        for data in reversed(self.memory):  # 역방향으로
+            state, action, reward = data
+            G = self.gamma * G + reward
+            self.cnts[state] += 1
+            self.V[state] += (G - self.V[state]) / self.cnts[state]</code></pre>
+    <div class="stack">
+      <div class="card"><h4><code>get_action</code></h4><p class="small">정책 π에 따라 행동을 샘플링</p></div>
+      <div class="card"><h4><code>add</code></h4><p class="small">(상태, 행동, 보상)을 메모리에 저장</p></div>
+      <div class="card accent"><h4><code>eval</code></h4><p class="small">에피소드가 끝나면 뒤에서부터 $G$ 계산 → 증분 평균으로 $V$ 갱신</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.3.3 몬테카를로법 실행</span>
+  <h2>1000 에피소드 실행 결과</h2>
+  <div class="cols r46 mid">
+<pre data-file="ch05/mc_eval.py"><code class="language-python">env = GridWorld()
+agent = RandomAgent()
+
+for episode in range(1000):
+    state = env.reset()
+    agent.reset()
+
+    while True:
+        action = agent.get_action(state)
+        next_state, reward, done = env.step(action)
+
+        agent.add(state, action, reward)
+        if done:
+            agent.eval()   # MC로 갱신
+            break
+        state = next_state</code></pre>
+    <figure class="fig lg"><img src="assets/fig/5-13.png" alt="그림 5-13 몬테카를로법과 동적 프로그래밍 결과 비교"></figure>
+  </div>
+  <p class="center small">모델을 전혀 몰라도, DP로 구한 정답(오른쪽)과 거의 같은 가치 함수를 얻었다</p>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: MC 정책 평가">
+  <h2 style="margin-bottom:10px">직접 돌려보기: 몬테카를로 정책 평가</h2>
+  <div class="demo" data-demo="gridRL" data-algos="mc-eval"></div>
+  <aside class="notes">애니메이션으로 에피소드 1회를 보면 무작위 정책이 얼마나 헤매는지 알 수 있습니다. 에피소드가 끝나야 가치가 갱신된다는 점을 강조하세요. +1000을 누르면 4장 그림 4-13과 비슷한 값이 나옵니다.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">5.4</div>
+  <h2>몬테카를로법으로 정책 제어하기</h2>
+  <div class="subs"><span><i>5.4.1</i>평가와 개선</span><span><i>5.4.2</i>정책 제어 구현</span><span><i>5.4.3</i>ε-탐욕 정책으로 변경</span><span><i>5.4.4</i>고정값 α 방식으로 수행</span><span><i>5.4.5</i>정책 반복법 구현(개선 버전)</span></div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.4.1 평가와 개선</span>
+  <h2>왜 V가 아니라 Q를 학습해야 할까?</h2>
+  <div class="cols">
+    <div class="card"><h3>V로 개선하려면…</h3>
+      <div class="eq" style="font-size:22px">$\mu(s) = \arg\max_a \sum_{s'} p(s'|s,a)\{r + \gamma V(s')\}$</div>
+      <p class="small">환경 모델 $p$, $r$이 <b>필요</b> → 모델을 모르는 지금은 불가</p></div>
+    <div class="card sage"><h3>Q로 개선하면!</h3>
+      <div class="eq" style="font-size:22px">$\mu(s) = \arg\max_a Q(s, a)$</div>
+      <p class="small">모델 없이 Q 값만 비교하면 된다 ✔</p></div>
+  </div>
+  <div class="eq big mt2"><span class="tag">MC로 Q 갱신</span>$Q_n(s,a) = Q_{n-1}(s,a) + \dfrac{1}{n}\Big\{ G^{(n)} - Q_{n-1}(s,a) \Big\}$</div>
+  <aside class="notes">모델 없는(model-free) 강화 학습에서는 정책 개선을 위해 Q 함수를 학습합니다. 이 원칙은 6장 SARSA, Q 러닝, 8장 DQN까지 이어집니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.4.2 – 5.4.3 정책 제어 구현 · ε-탐욕</span>
+  <h2>완전 탐욕은 위험하다 → ε-탐욕으로</h2>
+  <div class="cols r37 mid">
+    <figure class="fig"><img src="assets/fig/5-14.png" alt="그림 5-14 탐욕 정책과 에이전트가 따라가는 경로"></figure>
+    <div>
+      <p class="small">탐욕 정책만 쓰면 한 번 찾은 경로에 <b>고착</b>되어, 방문하지 않은 상태·행동의 Q는 영원히 갱신되지 않는다.</p>
+      <div class="cols r46 mid">
+        <figure class="fig sm"><img src="assets/fig/5-15.png" alt="그림 5-15 ε-탐욕 정책의 확률"></figure>
+<pre class="sm" data-file="common/utils.py"><code class="language-python">def greedy_probs(Q, state, epsilon=0,
+                 action_size=4):
+    qs = [Q[(state, a)] for a in range(action_size)]
+    max_action = argmax(qs)
+
+    base_prob = epsilon / action_size
+    action_probs = {a: base_prob
+                    for a in range(action_size)}
+    action_probs[max_action] += (1 - epsilon)
+    return action_probs</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.4.4 고정값 α 방식으로 수행</span>
+  <h2>정책이 변하면 수익의 분포도 변한다</h2>
+  <div class="cols r46 mid">
+    <figure class="fig md"><img src="assets/fig/5-16.png" alt="그림 5-16 수정 전과 고정값 방식의 가중치"></figure>
+    <div>
+      <p>정책을 계속 개선하므로, 오래전 정책으로 얻은 수익은 지금 정책의 가치와 맞지 않는다 → <b>비정상 문제</b> (1장!)</p>
+      <div class="eq big"><span class="tag accent">고정값 α</span>$Q(s,a) \leftarrow Q(s,a) + \alpha\,\{ G - Q(s,a) \}$</div>
+      <p class="small">최근 수익에 더 큰 가중치 (지수 이동 평균)</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.4.5 정책 반복법 구현(개선 버전)</span>
+  <h2>McAgent: 평가하자마자 개선</h2>
+  <div class="cols r55 mid">
+<pre data-file="ch05/mc_control.py"><code class="language-python">class McAgent:
+    def __init__(self):
+        self.gamma = 0.9
+        self.epsilon = 0.1  # (개선 ①) ε-탐욕
+        self.alpha = 0.1    # (개선 ②) 고정값 α
+        ...
+
+    def update(self):
+        G = 0
+        for data in reversed(self.memory):
+            state, action, reward = data
+            G = self.gamma * G + reward
+            key = (state, action)
+            self.Q[key] += (G - self.Q[key]) * self.alpha
+            self.pi[state] = greedy_probs(
+                self.Q, state, self.epsilon)</code></pre>
+    <div class="cols" style="gap:10px">
+      <figure class="fig"><img src="assets/fig/5-17.png" alt="그림 5-17 Q 함수 시각화"></figure>
+      <figure class="fig"><img src="assets/fig/5-18.png" alt="그림 5-18 Q 함수로부터 얻은 탐욕 정책"></figure>
+    </div>
+  </div>
+  <p class="center small">10,000 에피소드 후 — 폭탄을 피해 사과로 가는 최적 경로를 학습</p>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: MC 정책 제어">
+  <h2 style="margin-bottom:10px">직접 돌려보기: 몬테카를로 정책 제어</h2>
+  <div class="demo" data-demo="gridRL" data-algos="mc-control"></div>
+  <aside class="notes">+1000을 몇 번 누르면 삼각형(각 행동의 Q)이 초록으로 바뀌고 화살표가 최적 경로를 가리킵니다. ε을 0으로 바꾸고 초기화하면 탐색 부족으로 이상한 경로에 고착되는 경우가 생깁니다.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">5.5</div>
+  <h2>오프-정책과 중요도 샘플링</h2>
+  <div class="subs"><span><i>5.5.1</i>온-정책과 오프-정책</span><span><i>5.5.2</i>중요도 샘플링</span><span><i>5.5.3</i>분산을 작게 하기</span></div>
+  <div class="hook">탐색은 탐색대로, 최적화는 최적화대로 — 두 정책을 분리하자</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.5.1 온-정책과 오프-정책</span>
+  <h2>대상 정책과 행동 정책</h2>
+  <div class="cols">
+    <div class="card sky"><h3>대상 정책 <span class="small">target policy</span> $\pi$</h3><p class="small">평가하고 개선하려는 정책. 최종적으로는 <b>탐욕</b> 정책이 되길 원한다.</p></div>
+    <div class="card honey"><h3>행동 정책 <span class="small">behavior policy</span> $b$</h3><p class="small">실제로 행동하며 <b>데이터(샘플)를 만드는</b> 정책. 탐색을 위해 ε-탐욕 등.</p></div>
+  </div>
+  <table class="tbl mt2">
+    <tr><th></th><th>조건</th><th>장점</th><th>단점</th></tr>
+    <tr><td><b>온-정책</b> on-policy</td><td>$\pi = b$</td><td>단순하다</td><td>최종 정책에도 탐색(ε)이 남는다</td></tr>
+    <tr class="hi"><td><b>오프-정책</b> off-policy</td><td>$\pi \ne b$</td><td>탐색과 활용을 분리, 다른 데이터 재사용 가능</td><td>보정(중요도 샘플링)이 필요</td></tr>
+  </table>
+  <aside class="notes">사람에 비유하면 온-정책은 내가 직접 해 보며 배우는 것, 오프-정책은 다른 사람이 하는 것을 보고도 배우는 것입니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.5.2 중요도 샘플링</span>
+  <h2>다른 분포의 샘플로 기댓값 구하기</h2>
+  <div class="eq hero"><span class="tag accent">중요도 샘플링 (importance sampling)</span>$\mathbb{E}_\pi[x] = \displaystyle\sum_x x\,\pi(x) = \sum_x x\,\frac{\pi(x)}{b(x)}\,b(x) = \mathbb{E}_b\!\left[\,\rho(x)\, x\,\right], \quad \rho(x) = \frac{\pi(x)}{b(x)}$</div>
+  <div class="cols r55 mid mt1">
+    <figure class="fig sm"><img src="assets/fig/5-21.png" alt="그림 5-21 확률 분포 b에서 3을 샘플링한 예"></figure>
+    <div>
+      <ul class="dots">
+        <li>$b$에서 샘플링한 $x$에 <b>가중치 $\rho$</b>를 곱해 평균</li>
+        <li>π에서 자주 나오는 값은 크게, 드문 값은 작게 보정</li>
+        <li>예: $x=3$은 π에서 0.8, b에서 1/3 → $\rho = 2.4$</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.5.2 중요도 샘플링</span>
+  <h2>코드로 비교하기</h2>
+  <div class="cols r64 mid">
+<pre data-file="ch05/importance_sampling.py"><code class="language-python">x = np.array([1, 2, 3])         # 확률 변수
+pi = np.array([0.1, 0.1, 0.8])  # 확률 분포 π
+# 참값: E_π[x] = 2.7
+
+# 몬테카를로법 (π로 샘플링)
+samples = [np.random.choice(x, p=pi) for _ in range(100)]
+mean, var = np.mean(samples), np.var(samples)
+
+# 중요도 샘플링 (b로 샘플링)
+b = np.array([1/3, 1/3, 1/3])
+samples = []
+for _ in range(100):
+    i = np.random.choice(np.arange(len(b)), p=b)
+    rho = pi[i] / b[i]            # 가중치
+    samples.append(rho * x[i])    # 가중치를 곱해 저장
+mean, var = np.mean(samples), np.var(samples)</code></pre>
+    <div>
+      <div class="callout"><span class="label">관찰</span>두 방법 모두 평균은 2.7 근처. 하지만 중요도 샘플링은 <b>분산이 훨씬 크다</b>.</div>
+      <p class="small">ρ가 2.4, 0.3처럼 크게 들쭉날쭉하기 때문.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.5.3 분산을 작게 하기</span>
+  <h2>b를 π에 가깝게 만들면 분산이 줄어든다</h2>
+  <div class="cols r46 mid">
+    <figure class="fig sm"><img src="assets/fig/5-20.png" alt="그림 5-20 분산이 크다/작다"></figure>
+    <div>
+      <figure class="fig sm"><img src="assets/fig/5-19.png" style="max-height:190px" alt="그림 5-19 확률 분포 π와 b"></figure>
+      <ul class="dots mt1">
+        <li>$b = [1/3, 1/3, 1/3]$ → ρ의 편차가 크다 → 분산 큼</li>
+        <li>$b = [0.2, 0.2, 0.6]$ → π와 비슷 → 분산 작음</li>
+        <li>b가 π와 같으면 ρ = 1 → 일반 MC와 동일</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout honey"><span class="label">실전</span>행동 정책은 대상 정책을 닮되(탐욕 중심), 탐색할 여지(ε)를 남기는 것이 좋다 → ε-탐욕을 행동 정책으로!</div>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: 중요도 샘플링">
+  <h2 style="margin-bottom:10px">직접 돌려보기: 행동 분포 b가 분산에 미치는 영향</h2>
+  <div class="demo" data-demo="importance"></div>
+  <aside class="notes">b를 바꿀 때마다 ‘실험 50회’를 눌러 점들의 퍼짐을 비교하세요. 중심은 모두 2.7 근처(불편 추정)지만, b가 π와 멀수록 파란 점이 넓게 퍼집니다. ‘나쁜 선택’에서는 분산이 극단적으로 커집니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker plum">부록 A.1 · 심화</span>
+  <h2>오프-정책 몬테카를로법 이론</h2>
+  <div class="cols r46 mid">
+    <div class="stack">
+      <figure class="fig sm"><img src="assets/fig/A-2.png" alt="그림 A-2 상태 전이 확률과 정책 b의 관계"></figure>
+      <figure class="fig sm"><img src="assets/fig/A-3.png" style="max-height:220px" alt="그림 A-3 모든 상태와 행동 쌍을 시작 위치로"></figure>
+    </div>
+    <div>
+      <p class="small">에피소드 전체의 확률 비율을 구하면 <b>상태 전이 확률이 약분</b>되어 정책의 비만 남는다:</p>
+      <div class="eq">$\rho = \dfrac{\prod_{k} \pi(A_k|S_k)\,p(S_{k+1}|S_k,A_k)}{\prod_{k} b(A_k|S_k)\,p(S_{k+1}|S_k,A_k)} = \displaystyle\prod_{k=t+1}^{T-1}\frac{\pi(A_k \mid S_k)}{b(A_k \mid S_k)}$</div>
+      <div class="eq"><span class="tag plum" style="background:var(--plum)">결과</span>$q_\pi(s, a) = \mathbb{E}_b\big[\, \rho\, G \mid S_t = s, A_t = a \,\big]$</div>
+      <p class="small">첫 행동 $A_t = a$는 지정되므로 비율은 $t+1$부터 곱한다. → 모델($p$)을 몰라도 계산 가능!</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker plum">부록 A.2 · 심화</span>
+  <h2>오프-정책 몬테카를로법 구현</h2>
+  <div class="cols r55 mid">
+<pre data-file="ch05/mc_control_offpolicy.py"><code class="language-python">def update(self):
+    G = 0
+    rho = 1
+    for data in reversed(self.memory):
+        state, action, reward = data
+        key = (state, action)
+
+        G = self.gamma * rho * G + reward
+        self.Q[key] += (G - self.Q[key]) * self.alpha
+        rho *= self.pi[state][action] / self.b[state][action]
+
+        self.pi[state] = greedy_probs(self.Q, state, epsilon=0)
+        self.b[state] = greedy_probs(self.Q, state, self.epsilon)</code></pre>
+    <div>
+      <figure class="fig md"><img src="assets/fig/A-4.png" alt="그림 A-4 오프-정책 에이전트 결과"></figure>
+      <div class="callout honey mt1" style="font-size:19px"><span class="label">주의</span>π가 탐욕이라 b가 탐색 행동을 하면 ρ = 0이 된다 → 에피소드 앞부분은 학습에 쓰이지 않고, 분산도 크다.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">5.6 정리</span>
+  <h2>5장 핵심 정리</h2>
+  <ol class="takeaways">
+    <li>몬테카를로법: 환경 모델 없이 <b>샘플링한 수익의 평균</b>으로 가치 함수를 추정한다 (일회성 과제).</li>
+    <li>한 에피소드에서 방문한 모든 상태를 평가할 수 있고, <b>뒤에서부터</b> $G = R + \gamma G$로 효율적으로 계산한다.</li>
+    <li>모델 없이 정책을 개선하려면 V가 아니라 <b>Q 함수</b>를 학습한다: $\mu(s) = \arg\max_a Q(s,a)$.</li>
+    <li>정책 제어의 두 가지 개선: <b>ε-탐욕</b>(탐색 확보) + <b>고정값 α</b>(변하는 정책에 대응).</li>
+    <li>오프-정책: 행동 정책 $b$의 데이터로 대상 정책 $\pi$를 학습. <b>중요도 샘플링</b> $\rho = \pi/b$로 보정하지만 분산이 커질 수 있다.</li>
+  </ol>
+</section>
+
+<section class="slide bridge">
+  <div class="kicker">NEXT</div>
+  <div class="q">MC는 에피소드가 <span class="hl">끝날 때까지 기다려야</span> 갱신할 수 있다.<br>에피소드가 아주 길거나, 끝이 없다면?</div>
+  <div class="next">6장 <b>TD법</b> — 한 걸음마다 배우는 방법, 그리고 SARSA와 Q 러닝</div>
+  <div><a class="btn-next" href="ch06_td.html">6장으로 →</a><a class="btn-next ghost" href="bridge.html#t5">5장과 6장 비교</a><a class="btn-next ghost" href="index.html">강의 목차</a></div>
+</section>
+
+</div>
+</body>
+</html>

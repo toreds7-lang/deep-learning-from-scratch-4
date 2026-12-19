@@ -1,0 +1,166 @@
+/* ==========================================================
+   휴대폰 슬라이드. deck.css · bridge.css 위에 얹는다.
+   읽기 모드는 폭 560px 짜리 종이에 한 단으로 배치한 뒤 화면 폭에 맞춰 통째로 줄인다.
+   그래서 글자 크기는 원본의 px 값을 그대로 쓰고, 너무 작은 것만 키운다.
+   ========================================================== */
+html { -webkit-text-size-adjust: 100%; }
+html:not(.booted) .deck { visibility: hidden; }
+html { overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; }
+.showans { display: none; }
+.title-slide .meta { display: none; }                      /* 키보드 단축키 안내 */
+
+/* ---------- 원본 모드 ---------- */
+.stage body { background: #2B2019; touch-action: pinch-zoom; }
+.stage .deck { border-radius: 0; box-shadow: none; }
+.stage .slide { transition: none; }
+
+/* ---------- 읽기 모드: 틀 ---------- */
+.read, .read body { height: auto; min-height: 100%; background: var(--paper); }
+.read { overflow-x: hidden; }
+.read body { overflow: visible; word-break: keep-all; overflow-wrap: break-word; }
+.read .deck { position: static; transform: none; height: auto; min-height: var(--vh, 100vh); border-radius: 0; box-shadow: none; overflow: visible; }
+.read .slide { position: relative; inset: auto; display: none; opacity: 1; visibility: visible; transform: none; transition: none; padding: 26px 24px 46px; min-height: var(--vh, 100vh); font-size: 25px; line-height: 1.6; }
+.read .slide.active { display: flex; animation: in-fwd .22s ease-out; }
+.read[data-dir="bwd"] .slide.active { animation-name: in-bwd; }
+@keyframes in-fwd { from { opacity: .2; transform: translateX(26px); } }
+@keyframes in-bwd { from { opacity: .2; transform: translateX(-26px); } }
+@media (prefers-reduced-motion: reduce) { .read .slide.active { animation: none; } }
+.read .slide::before { display: none; }
+.read .slide > * { flex: none; max-width: 100%; }
+
+/* ---------- 글자 ---------- */
+.read .slide h2 { font-size: 37px; margin-bottom: 20px; }
+.read .slide h2 .en { display: block; margin: 4px 0 0; }
+.read .slide small, .read .small { font-size: 22px; }
+.read .tiny, .read .kicker, .read .callout .label, .read .pill, .read .tag4, .read .chapchip, .read figure.fig figcaption { font-size: 20px; }
+.read .fill-center { flex: none; }
+.read .mt3 { margin-top: 22px; }
+
+/* ---------- 여러 단 → 한 단 ---------- */
+.read .cols, .read .vs, .read .here, .read .agenda, .read .incs, .read .cnotes, .read .views, .read .tax, .read .tx-groups, .read .cx .body.two, .read .legend4 { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+.read .vs > .mid { justify-self: center; }
+.read .here .left { grid-template-rows: none; }
+.read .cols > .stack > * + * { margin-top: 16px; }
+.read .row[style*="nowrap"] { flex-direction: column; align-items: stretch !important; }
+.read [style*="max-width"] { max-width: 100% !important; }
+.read [style*="align-self:center"] { align-self: stretch !important; }
+
+.read .card { padding: 18px 20px; }
+.read .callout { padding: 14px 18px; }
+.read .agenda .item { padding: 16px 18px; }
+.read .agenda .item .n { white-space: nowrap; min-width: 70px; }
+.read .agenda .item .d { font-size: 21px; }
+.read .agenda .item.demo-mark .t::after { display: inline-block; white-space: nowrap; line-height: 1.4; }
+.read .slide .takeaways { padding: 0; margin-left: 0; }
+.read .takeaways li { margin-left: 0; font-size: 24px; padding: 13px 16px 13px 62px; }
+.read .flow { gap: 10px; }
+.read .flow .step { font-size: 22px; }
+
+/* 나란히 있던 것이 위아래로 쌓이면 사이가 붙는다 */
+.read :is(figure.fig, .card, .callout, .sx, .eq, pre, .cols, .flow, .stack, .row, .agenda) + :is(p, ul, ol, .callout, .small) { margin-top: 16px; }
+.read :is(.slide, .stack, div:not(.cols):not(.vs)) > :is(figure.fig, .card, .sx, .eq, pre, .cols) + :is(figure.fig, .card, .sx) { margin-top: 16px; }
+
+/* ---------- 그림 ---------- */
+.read figure.fig img { max-height: 520px !important; width: auto; max-width: 100%; }
+.read figure.fig.bare img { max-height: none !important; }
+
+/* ---------- 옆으로 미는 상자 ---------- */
+.read .sx, .read pre code { display: block; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.read .sx::-webkit-scrollbar, .read pre code::-webkit-scrollbar { display: none; }
+.read .sx.more, .read pre code.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); padding-right: 30px; }
+.read .eq { font-size: var(--fs, 26px) !important; padding: 12px 14px; }
+.read .eq .sx { padding-block: 4px; }
+.read .eq .sx.more { text-align: left; }
+.read .eq .sx.more .katex-display, .read .eq .sx.more .katex-display > .katex { text-align: left; }
+.read .eq .tag { font-size: 19px; top: -15px; }
+.read .eq:has(> .tag) { margin-top: 26px; padding-top: 26px; }
+
+/* ---------- 코드 ---------- */
+.read pre { font-size: var(--fs, 18px) !important; overflow: visible; padding: 16px 14px; }
+.read pre[data-file] { margin-top: 20px; }
+.read pre[data-file]::after { font-size: 18px; top: -15px; }
+.read pre.dc { padding: 18px 0 12px; }
+.read pre.dc .ln { min-width: 100%; width: max-content; }
+.read pre.dc .nb { width: 22px; height: 22px; font-size: 14px; }
+
+/* ---------- 표 ---------- */
+.read table.tbl { font-size: 22px; }
+.read table.tbl th { font-size: 20px; }
+.read table.tbl th, .read table.tbl td { padding: 9px 10px; }
+.read table.cmp { min-width: 660px; }
+.read table.evo { min-width: 900px; }
+.read table.mat { min-width: 1000px; } .read table.mat th { white-space: nowrap; }
+.read .sx > table.tbl { box-shadow: none; }
+.read .matkey { flex-wrap: wrap; gap: 10px 22px; font-size: 20px; }
+
+/* ---------- 제목 · 절 표지 ---------- */
+.read .slide.title-slide { padding: 60px 30px 46px; justify-content: flex-start; }
+.read .title-slide .series { font-size: 21px; }
+.read .title-slide h1 { font-size: 64px; }
+.read .title-slide .chips span { font-size: 21px; }
+.read .title-slide .sun { position: static; width: 170px; height: 170px; font-size: 76px; margin: 46px 18px 10px; }
+.read .slide.section-slide { padding: 60px 34px 46px; justify-content: center; }
+.read .section-slide h2 { font-size: 48px; }
+.read .section-slide .subs span { font-size: 22px; }
+.read .slide.bridge { padding-inline: 28px; }
+.read .bridge .q { font-size: 35px; }
+.read .bridge a.btn-next { margin-inline: 6px; }
+
+/* ---------- 나중에 보이는 조각 ---------- */
+.read .frag { opacity: 1; transform: none; transition: none; }
+.read .ans.frag:not(.visible) { display: none; }
+.read .quiz:not(:has(.ans.visible)) .showans { display: block; align-self: flex-start; margin-top: 10px; }
+
+/* ---------- 강의 노트 ---------- */
+.read .slide aside.notes { display: block; margin-top: 30px; padding: 16px 20px 18px; border: 0; border-top: 2px solid var(--line-2); background: none; font-size: 23px; line-height: 1.65; color: var(--ink-2); text-align: left; }
+.read .slide aside.notes::before { content: "강의 노트"; display: block; font-size: 19px; font-weight: 800; color: var(--accent-2); margin-bottom: 4px; }
+
+/* ---------- 데모 ---------- */
+.read .demo { padding: 26px 14px 16px; font-size: 21px; margin-top: 24px; border-radius: 18px; }
+.read .demo .demo-title { font-size: 18px; left: 12px; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.read .demo label { font-size: 21px; min-height: 44px; flex-wrap: wrap; }
+.read .demo .controls { gap: 12px; }
+.read .demo select { font-size: 21px; padding: 9px 10px; max-width: 100%; }
+.read .demo input[type=range] { width: 230px; height: 40px; }
+.read .demo input[type=checkbox] { width: 28px; height: 28px; }
+.read .btn { font-size: 21px; padding: 12px 18px; }
+.read .demo .stat { font-size: 20px; }
+.read .demo .stat b { font-size: 22px; }
+.read .demo .hint, .read .demo .legend, .read .demo .callout { font-size: 20px !important; }
+.read .demo canvas { max-width: 100%; touch-action: pan-y; }
+.read .demo svg { max-width: 100%; height: auto; }
+.read .tx-group { width: 100%; }
+.read .tx-node, .read .tx-node.mid, .read .tx-node.root { font-size: 20px; padding: 11px 10px; }
+.read .tx-info { font-size: 22px; }
+.read .tx-info .meta { font-size: 19px; }
+
+/* ---------- 장과 장 사이 ---------- */
+.read .strip { position: static; margin-bottom: 16px; flex-wrap: wrap; row-gap: 6px; }
+.read .strip a { font-size: 18px; height: 32px; min-width: 32px; }
+.read .strip i { width: 6px; }
+.read .here .card h3 { font-size: 25px; }
+.read .here .card ul, .read .quiz .ans { font-size: 23px; }
+.read .quiz { padding: 18px 16px; }
+.read .quiz .qh { font-size: 19px; }
+.read .quiz .qq { font-size: 25px; }
+.read .quiz .opt { font-size: 23px; padding: 13px 14px; }
+.read .inc { font-size: 22px; } .read .inc h4 { font-size: 23px; }
+.read .back, .read .oneline { font-size: 22px; } .read .back .label, .read .oneline .label { font-size: 19px; }
+.read .cnotes > div { font-size: 21.5px; } .read .cnote1 { font-size: 20px; }
+.read .colhead { font-size: 23px; white-space: normal; }
+.read .oneline { flex-direction: column; align-items: flex-start; gap: 8px; }
+.read .oneline a { margin: 4px 0 0; font-size: 21px; padding: 9px 20px; }
+.read .fcbox { overflow: hidden; }
+.read .fc .nd { font-size: 20px; } .read .fc .lb { font-size: 18px; } .read .fc .mk { font-size: 16px; }
+.read .journey { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 12px; }
+.read .journey a { font-size: 21px; } .read .journey .jn { font-size: 24px; } .read .journey .lack::before { font-size: 18px; }
+.read .views .card, .read .legend4 > div { font-size: 22px; } .read .views .card h3 { font-size: 24px; }
+.read .skeleton { line-height: 2.1; }
+.read .bridge .linkrow a { font-size: 22px; padding: 11px 18px; }
+.read .cx { height: auto; padding: 26px 14px 16px; }
+.read .cx .tabs { margin-left: 0; } .read .cx .tabs .btn { padding: 12px 13px; }
+.read .cx .path, .read .cx .path .pill, .read .cx .say { font-size: 20px; }
+.read .cx table.cmp { font-size: 20px; } .read .cx table.cmp th { font-size: 19px; }
+.read .eqrow { grid-template-columns: minmax(0, 1fr); }
+.read .eqrow > *, .read .cx .body > * { min-width: 0; }

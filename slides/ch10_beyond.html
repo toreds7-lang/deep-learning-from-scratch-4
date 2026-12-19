@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10장 한 걸음 더 · 밑바닥부터 시작하는 딥러닝 4</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/vendor/hljs/highlight.min.js"></script>
+<script defer src="assets/js/demos.js"></script>
+<script defer src="assets/js/deck.js"></script>
+</head>
+<body>
+<div class="deck" data-chapter="10장 · 한 걸음 더" data-home="index.html">
+
+<section class="slide title-slide">
+  <div class="series">밑바닥부터 시작하는 딥러닝 ❹ · 강화 학습 편 — 사내 스터디</div>
+  <div class="chapnum">CHAPTER <b>10</b></div>
+  <h1>한 걸음 더</h1>
+  <div class="subtitle">심층 강화 학습의 지도 — 최신 알고리즘, 사례, 그리고 남은 숙제</div>
+  <div class="chips"><span>알고리즘 분류</span><span>A3C · DDPG · PPO</span><span>범주형 DQN · 레인보우</span><span>알파고 · 로봇 · NAS</span><span>현실 적용의 과제</span></div>
+  <div class="sun">🚀</div>
+  <div class="meta">→ / Space 다음 · ← 이전 · M 슬라이드 목록 · N 발표자 노트 · F 전체화면</div>
+  <aside class="notes">지금까지 배운 것을 지도 위에 올려놓고, 그 너머의 알고리즘과 응용 사례를 둘러봅니다. 구현보다는 아이디어 중심의 장입니다.</aside>
+</section>
+
+<section class="slide" data-title="이번 장의 로드맵">
+  <span class="kicker">ROADMAP</span>
+  <h2>이번 장의 로드맵</h2>
+  <div class="agenda">
+    <div class="item demo-mark"><div class="n">10.1</div><div><div class="t">심층 강화 학습 알고리즘 분류</div><div class="d">모델 기반 vs 모델 프리 · 정책 기반 vs 가치 기반</div></div></div>
+    <div class="item"><div class="n">10.2</div><div><div class="t">정책 경사법 계열의 고급 알고리즘</div><div class="d">A3C, A2C · DDPG · TRPO, PPO</div></div></div>
+    <div class="item"><div class="n">10.3</div><div><div class="t">DQN 계열의 고급 알고리즘</div><div class="d">범주형 DQN · Noisy Network · 레인보우 · 그 이후</div></div></div>
+    <div class="item"><div class="n">10.4</div><div><div class="t">사례 연구</div><div class="d">보드 게임 · 로봇 제어 · NAS · 기타 예시</div></div></div>
+    <div class="item"><div class="n">10.5</div><div><div class="t">심층 강화 학습이 풀어야 할 숙제와 가능성</div><div class="d">현실 적용 · MDP 공식화 팁 · 범용 인공지능</div></div></div>
+    <div class="item"><div class="n">10.6</div><div><div class="t">정리 · 마치며</div><div class="d">책 전체 여정 돌아보기</div></div></div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">10.1</div>
+  <h2>심층 강화 학습 알고리즘 분류</h2>
+  <div class="hook">환경 모델을 쓰는가? 정책을 직접 배우는가, 가치를 배우는가?</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.1 심층 강화 학습 알고리즘 분류</span>
+  <h2>큰 그림: 두 번의 갈림길</h2>
+  <div class="cols r55 mid">
+    <figure class="fig lg"><img src="assets/fig/10-1.png" alt="그림 10-1 심층 강화 학습 알고리즘 분류"></figure>
+    <div class="stack">
+      <div class="card sky"><h3>① 환경 모델을 쓰는가?</h3><p class="small"><b>모델 기반</b>: 모델이 주어지거나(바둑 규칙) 학습해서 <b>계획</b>(planning)에 활용<br><b>모델 프리</b>: 경험만으로 학습 — 이 책의 5~9장</p></div>
+      <div class="card honey"><h3>② 무엇을 학습하는가?</h3><p class="small"><b>가치 기반</b>: Q를 학습 → 정책은 argmax (DQN 계열)<br><b>정책 기반</b>: 정책을 직접 학습 (정책 경사법 계열)<br>행위자-비평자는 <b>둘 다</b> 사용</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="인터랙티브: 알고리즘 지도">
+  <span class="kicker sage">INTERACTIVE</span>
+  <h2>알고리즘 지도 — 상자를 클릭해 보세요</h2>
+  <div class="tax" data-demo="taxonomy">
+    <div class="tax-tree">
+      <button class="tx-node root" data-info="환경과의 상호작용으로 보상을 최대화하는 정책을, <b>심층 신경망</b>으로 함수 근사하여 학습하는 방법들의 총칭. 2013년 DQN 이후 폭발적으로 발전했다.<div class='meta'>이 책: 7장(신경망 Q 러닝)부터</div>">심층 강화 학습 알고리즘</button>
+      <div class="tx-groups">
+        <div class="tx-group">
+          <button class="tx-node mid" data-info="환경의 모델(상태 전이·보상)을 <b>이용</b>한다. 모델로 미래를 시뮬레이션하며 계획(planning)할 수 있어 <b>샘플 효율</b>이 높다. 단, 모델이 부정확하면 성능이 떨어진다.<div class='meta'>관련: 4장 동적 프로그래밍(모델을 아는 경우)</div>">모델 기반</button>
+          <div class="tx-sub">
+            <div class="tx-col">
+              <button class="tx-node cat" data-info="바둑·체스처럼 <b>규칙(모델)이 완벽히 알려진</b> 경우. 게임 트리 탐색(MCTS)과 신경망을 결합한다.">주어진 모델</button>
+              <button class="tx-node leaf" data-info="2016년 이세돌 9단에게 승리. 사람 기보로 지도 학습 → <b>자기 대국(self-play)</b> 강화 학습 → 정책망·가치망 + <b>몬테카를로 트리 탐색(MCTS)</b>.<div class='meta'>10.4.1 보드 게임</div>">알파고</button>
+              <button class="tx-node leaf" data-info="사람 기보 없이 <b>자기 대국만으로</b> 학습. 하나의 알고리즘으로 바둑·체스·쇼기에서 최고 수준에 도달(2017).<div class='meta'>10.4.1 보드 게임</div>">알파제로</button>
+            </div>
+            <div class="tx-col">
+              <button class="tx-node cat" data-info="환경 모델을 <b>데이터로 학습</b>한다. 학습한 모델 안에서 ‘상상’으로 경험을 만들어 정책을 학습할 수 있다.">모델 학습</button>
+              <button class="tx-node leaf" data-info="관측을 압축하는 VAE + 미래를 예측하는 RNN으로 환경 모델을 만들고, 그 <b>꿈(모델) 속에서</b> 정책을 학습(2018).">World Models</button>
+              <button class="tx-node leaf" data-info="Model-Based Value Expansion. 학습한 모델로 몇 단계 앞을 예측해 <b>가치 추정의 목표값</b>을 개선(2018).">MBVE</button>
+            </div>
+          </div>
+        </div>
+        <div class="tx-group">
+          <button class="tx-node mid" data-info="환경 모델 없이 <b>경험(샘플)만으로</b> 학습한다. 구현이 단순하고 범용적이지만 많은 데이터가 필요하다.<div class='meta'>이 책: 5장(MC) ~ 9장</div>">모델 프리</button>
+          <div class="tx-sub">
+            <div class="tx-col">
+              <button class="tx-node cat" data-info="정책 $\pi_\theta$를 직접 신경망으로 표현하고 기대 수익의 <b>기울기</b>로 개선. 연속 행동에 강하다.<div class='meta'>9장 정책 경사법</div>">정책 기반</button>
+              <button class="tx-node leaf book" data-info="가장 기본적인 정책 경사법과 REINFORCE(1992). 수익 $G_t$를 가중치로 $\nabla\log\pi$ 방향으로 갱신.<div class='meta'>9.1 – 9.2</div>">정책 경사법 · REINFORCE</button>
+              <button class="tx-node leaf" data-info="여러 에이전트를 병렬로 돌려 데이터 상관관계를 줄이는 <b>행위자-비평자</b>. A3C는 비동기, A2C는 동기(배치) 버전.<div class='meta'>10.2.1</div>">A3C · A2C</button>
+              <button class="tx-node leaf" data-info="<b>결정적 정책</b> $\mu_\theta(s)$로 <b>연속 행동</b>을 직접 출력. Q 함수를 통해 정책을 미분. DQN의 경험 재생·목표 신경망도 사용.<div class='meta'>10.2.2</div>">DDPG</button>
+              <button class="tx-node leaf" data-info="정책이 한 번에 너무 크게 바뀌지 않도록 제한. PPO는 비율을 <b>클리핑</b>하는 간단한 방식으로 널리 쓰이며, LLM의 RLHF에도 사용됐다.<div class='meta'>10.2.3</div>">TRPO · PPO</button>
+            </div>
+            <div class="tx-col">
+              <button class="tx-node cat" data-info="Q 함수를 학습하고 $\arg\max_a Q$로 행동. 이산 행동 문제(게임 등)에 강하다.<div class='meta'>6장 Q 러닝 · 8장 DQN</div>">가치 기반</button>
+              <button class="tx-node leaf book" data-info="경험 재생 + 목표 신경망으로 신경망 Q 러닝을 안정화. 아타리 게임을 픽셀만으로 학습(2013/2015).<div class='meta'>8장</div>">DQN</button>
+              <button class="tx-node leaf" data-info="Double DQN(과대평가 완화), 우선순위 경험 재생(PER), Dueling DQN(V와 A 분리).<div class='meta'>8.4 · 부록 C</div>">Double · PER · Dueling</button>
+              <button class="tx-node leaf" data-info="Q의 기댓값 대신 <b>수익의 분포</b>를 학습(C51). Noisy Network는 가중치에 잡음을 넣어 탐색.<div class='meta'>10.3.1 – 10.3.2</div>">범주형 DQN · Noisy</button>
+              <button class="tx-node leaf" data-info="DQN 개선 기법 6가지를 모두 결합 — Double, PER, Dueling, 범주형, Noisy, 다단계 학습(2017). 이후 Ape-X, R2D2, Agent57로 발전.<div class='meta'>10.3.3 – 10.3.4</div>">레인보우 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tx-info" data-r="info"><h3>👆 상자를 클릭하세요</h3>각 알고리즘의 핵심 아이디어와, 이 책의 어느 장과 연결되는지 보여 줍니다.<div class="meta">빨간 테두리 = 이 책에서 직접 구현한 알고리즘</div></div>
+  </div>
+  <aside class="notes">청중에게 “우리가 지금까지 만든 것은 어디에 있을까요?”라고 물으며 DQN, 정책 경사법을 클릭해 보세요. 그 다음 PPO를 클릭해 ChatGPT의 RLHF와 연결하면 관심이 높아집니다.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">10.2</div>
+  <h2>정책 경사법 계열의 고급 알고리즘</h2>
+  <div class="subs"><span><i>10.2.1</i>A3C, A2C</span><span><i>10.2.2</i>DDPG</span><span><i>10.2.3</i>TRPO, PPO</span></div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.2.1 A3C, A2C</span>
+  <h2>여러 에이전트를 병렬로</h2>
+  <div class="cols mid">
+    <figure class="fig sm"><img src="assets/fig/10-2.png" style="max-height:250px" alt="그림 10-2 A3C 아키텍처"></figure>
+    <figure class="fig sm"><img src="assets/fig/10-4.png" style="max-height:250px" alt="그림 10-4 A2C 아키텍처"></figure>
+  </div>
+  <div class="cols mt1">
+    <div class="card"><h3>A3C <span class="small">Asynchronous Advantage Actor-Critic</span></h3><p class="small">각 에이전트가 자기 환경에서 경험을 모아 전역 신경망을 <b>비동기</b>로 갱신. 병렬화로 데이터 상관관계 ↓ — 경험 재생 없이도 안정적.</p></div>
+    <div class="card honey"><h3>A2C</h3><p class="small">여러 환경의 데이터를 모아 <b>동기적으로 배치</b> 처리. GPU 활용에 유리하고 구현이 간단. 정책과 가치가 신경망 일부를 공유(그림 10-3).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.2.2 DDPG</span>
+  <h2>DDPG: 연속 행동을 위한 결정적 정책</h2>
+  <div class="cols r46 mid">
+    <figure class="fig lg"><img src="assets/fig/10-7.png" alt="그림 10-7 두 신경망에 의한 계산 흐름"></figure>
+    <div>
+      <div class="eq">$\max_\theta\; Q_\phi\big(s, \mu_\theta(s)\big)$</div>
+      <ul class="dots">
+        <li>정책 $\mu_\theta(s)$가 행동 값(예: 1.6)을 <b>직접 출력</b> — 확률 분포가 아니다</li>
+        <li>정책 → Q 신경망을 이어 붙여, Q가 커지도록 $\theta$를 <b>역전파</b>로 갱신</li>
+        <li>DQN의 아이디어 차용: <b>경험 재생</b>, <b>목표 신경망</b>(소프트 업데이트)</li>
+        <li>로봇 팔 제어 등 연속 행동 문제에 사용</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">DQN은 argmax가 필요해서 연속 행동을 다루기 어렵습니다. DDPG는 그 argmax를 정책 신경망이 대신 계산하는 셈입니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.2.3 TRPO, PPO</span>
+  <h2>정책을 “조금씩만” 바꾸자</h2>
+  <div class="cols">
+    <div class="card"><h3>TRPO <span class="small">Trust Region Policy Optimization</span></h3><p class="small">갱신 전후 정책의 차이(KL 발산)가 일정 범위(<b>신뢰 영역</b>) 안에 있도록 제약. 안정적이지만 2차 미분이 필요해 계산이 복잡.</p></div>
+    <div class="card accent"><h3>PPO <span class="small">Proximal Policy Optimization</span></h3><p class="small">같은 목적을 <b>클리핑</b>이라는 간단한 방법으로. 구현이 쉽고 성능이 좋아 현재 가장 널리 쓰이는 정책 경사 알고리즘 중 하나.</p></div>
+  </div>
+  <div class="eq big mt2"><span class="tag accent">PPO 클리핑 목적 함수</span>$L(\theta) = \mathbb{E}\Big[\min\big( r_t(\theta)\,\hat{A}_t,\ \operatorname{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)\,\hat{A}_t \big)\Big], \quad r_t(\theta) = \dfrac{\pi_\theta(A_t|S_t)}{\pi_{\theta_\text{old}}(A_t|S_t)}$</div>
+  <p class="small center">$\hat{A}_t$ = 어드밴티지(9장의 $G_t - b(S_t)$, TD 오차와 같은 역할). 비율이 $1 \pm \epsilon$을 넘어가면 더 이상 이득을 주지 않는다.</p>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">10.3</div>
+  <h2>DQN 계열의 고급 알고리즘</h2>
+  <div class="subs"><span><i>10.3.1</i>범주형 DQN</span><span><i>10.3.2</i>Noisy Network</span><span><i>10.3.3</i>레인보우</span><span><i>10.3.4</i>레인보우 이후의 발전된 알고리즘</span></div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.3 DQN 계열의 고급 알고리즘</span>
+  <h2>DQN의 가계도</h2>
+  <div class="cols r55 mid">
+    <figure class="fig md"><img src="assets/fig/10-8.png" alt="그림 10-8 DQN을 기초로 발전시킨 알고리즘들"></figure>
+    <div>
+      <h4>범주형 DQN (C51)</h4>
+      <p class="small">Q(기댓값) 하나가 아니라 <b>수익의 분포</b> $Z(s,a)$를 학습. 분포를 51개 구간의 범주형 분포로 근사.</p>
+      <figure class="fig sm"><img src="assets/fig/10-10.png" style="max-height:150px" alt="그림 10-10 범주형 분포로 모델링"></figure>
+      <h4 class="mt2">Noisy Network</h4>
+      <p class="small">ε-탐욕 대신 신경망 <b>가중치에 학습 가능한 잡음</b>을 넣어 탐색. 탐색의 정도도 스스로 학습한다.</p>
+    </div>
+  </div>
+  <div class="callout sage"><span class="label">공통점</span>모두 DQN의 한 부분(목표, 버퍼, 구조, 탐색)을 개선 — 그래서 <b>조합</b>이 가능하다 → 레인보우.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.3.3 – 10.3.4 레인보우 · 그 이후</span>
+  <h2>레인보우: 개선 기법을 모두 합치면?</h2>
+  <div class="cols r46 mid">
+    <figure class="fig lg"><img src="assets/fig/10-11.png" alt="그림 10-11 레인보우와 그 외 기법의 정확도 비교"></figure>
+    <div>
+      <p><b>레인보우</b>(2017) = Double DQN + PER + Dueling + 범주형 DQN + Noisy Network + 다단계(n-step) 학습</p>
+      <p class="small">→ 각 기법 단독보다 훨씬 빠르고 높은 성능 (아타리 57개 게임, 사람 기준 정규화 점수)</p>
+      <table class="tbl compact mt1">
+        <tr><th>이후</th><th>핵심 아이디어</th></tr>
+        <tr><td>Ape-X</td><td>수많은 행위자로 <b>분산</b> 경험 수집 + PER</td></tr>
+        <tr><td>R2D2</td><td>분산 + <b>RNN</b>(LSTM)으로 과거 기억</td></tr>
+        <tr><td>NGU</td><td>호기심(내재적 보상)으로 탐색 강화</td></tr>
+        <tr><td>Agent57</td><td>아타리 <b>57개 전부</b>에서 사람 기준 초과 (2020)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">10.4</div>
+  <h2>사례 연구</h2>
+  <div class="subs"><span><i>10.4.1</i>보드 게임</span><span><i>10.4.2</i>로봇 제어</span><span><i>10.4.3</i>NAS</span><span><i>10.4.4</i>기타 예시</span></div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.4.1 보드 게임</span>
+  <h2>알파고와 알파제로</h2>
+  <div class="cols r46 mid">
+    <figure class="fig lg"><img src="assets/fig/10-12.png" alt="그림 10-12 오셀로 게임 트리"></figure>
+    <div>
+      <ul class="dots">
+        <li>게임 트리는 너무 커서 전부 탐색할 수 없다 (바둑의 경우의 수 ≫ 우주의 원자 수)</li>
+        <li><b>몬테카를로 트리 탐색(MCTS)</b>: 유망한 수 위주로 시뮬레이션</li>
+        <li><b>정책망</b>: 어떤 수를 둘지 후보를 좁힌다 · <b>가치망</b>: 판세를 평가한다</li>
+      </ul>
+      <div class="cols mt1" style="gap:12px">
+        <div class="card"><h3>알파고 (2016)</h3><p class="small">사람 기보 지도 학습 + 자기 대국 강화 학습</p></div>
+        <div class="card accent"><h3>알파제로 (2017)</h3><p class="small">사람 데이터 없이 <b>자기 대국만</b>으로 바둑·체스·쇼기 정복</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.4.2 – 10.4.3 로봇 제어 · NAS</span>
+  <h2>로봇 제어와 신경망 구조 탐색</h2>
+  <div class="cols c3 mid">
+    <figure class="fig"><img src="assets/fig/10-13.png" alt="그림 10-13 일곱 대의 로봇이 경험 데이터를 수집"></figure>
+    <figure class="fig"><img src="assets/fig/10-15.png" alt="그림 10-15 Domain Randomization 로봇 손"></figure>
+    <figure class="fig"><img src="assets/fig/10-14.png" alt="그림 10-14 신경망의 아키텍처를 탐색하는 프레임워크"></figure>
+  </div>
+  <div class="cols c3 small mt1">
+    <p><b>로봇 집기(QT-Opt)</b>: 여러 대의 실제 로봇이 경험을 모아 물체를 잡는 법을 학습</p>
+    <p><b>Domain Randomization</b>: 시뮬레이터의 물리·외형을 무작위로 바꿔 학습 → <b>현실로 이전</b>(sim2real). 루빅스 큐브를 푸는 로봇 손</p>
+    <p><b>NAS</b>: RNN 에이전트가 신경망 구조를 “행동”으로 생성, 검증 정확도를 “보상”으로 정책 경사법 학습</p>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.4.4 기타 예시 · 보충</span>
+  <h2>강화 학습이 쓰이는 곳들</h2>
+  <div class="cols c3">
+    <div class="card"><span class="icon">🏢</span><h3>에너지·설비 제어</h3><p class="small">데이터센터 냉각, 건물 공조 등 제어 정책을 최적화해 에너지를 절감</p></div>
+    <div class="card honey"><span class="icon">🧩</span><h3>설계·최적화</h3><p class="small">반도체 칩 배치(floorplanning), 신경망 구조 탐색, 컴파일러·스케줄링 최적화</p></div>
+    <div class="card sky"><span class="icon">🚗</span><h3>자율주행·로보틱스</h3><p class="small">시뮬레이터에서 학습 후 현실 적용. 안전성 검증이 핵심 과제</p></div>
+    <div class="card sage"><span class="icon">🛒</span><h3>추천·광고</h3><p class="small">장기적인 사용자 만족(수익)을 보상으로 하는 순차적 의사결정</p></div>
+    <div class="card plum"><span class="icon">🎮</span><h3>게임 AI</h3><p class="small">아타리, 바둑에서 스타크래프트·도타 같은 복잡한 실시간 게임까지</p></div>
+    <div class="card accent"><span class="icon">💬</span><h3>대규모 언어 모델</h3><p class="small">사람의 선호를 보상으로 LLM을 미세조정 (다음 슬라이드)</p></div>
+  </div>
+  <aside class="notes">우리 회사 업무와 연결될 수 있는 사례를 하나 골라 토론해 보면 좋습니다. 핵심 질문: 상태·행동·보상을 어떻게 정의할 수 있을까?</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker honey">보충 · 책 이후의 흐름</span>
+  <h2>LLM과 강화 학습: RLHF</h2>
+  <div class="flow" style="justify-content:center">
+    <div class="step sky">① 사전 학습된 LLM<br><span class="small">(정책 $\pi_\theta$)</span></div><div class="arrow">→</div>
+    <div class="step honey">② 사람이 답변 쌍의 <b>선호</b>를 표시<br><span class="small">→ <b>보상 모델</b> 학습</span></div><div class="arrow">→</div>
+    <div class="step accent">③ 보상을 최대화하도록 <b>PPO</b>로 미세조정<br><span class="small">(+ 원래 모델과 너무 멀어지지 않게)</span></div>
+  </div>
+  <table class="tbl mt2">
+    <tr><th>강화 학습 용어</th><th>RLHF에서</th></tr>
+    <tr><td>상태 / 행동</td><td>프롬프트와 지금까지 생성한 문장 / 다음 토큰(또는 답변 전체)</td></tr>
+    <tr><td>보상</td><td>보상 모델이 매긴 “사람이 좋아할 정도”</td></tr>
+    <tr><td>알고리즘</td><td>PPO(10.2.3) — 9장의 정책 경사법 + 베이스라인/어드밴티지</td></tr>
+  </table>
+  <div class="callout sage mt2"><span class="label">요즘</span>DPO처럼 보상 모델 없이 선호 데이터로 직접 학습하는 방법, 정답을 자동 채점할 수 있는 문제(수학·코드)로 <b>추론 능력</b>을 강화 학습하는 방법도 활발히 쓰입니다.</div>
+  <aside class="notes">이 슬라이드는 책(2022년 일본어판, 2023년 한국어판)에는 없는 보충 자료입니다. 이 책에서 배운 정책 경사법이 오늘날 LLM 학습의 한 축이라는 점을 강조하세요.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">10.5</div>
+  <h2>심층 강화 학습이 풀어야 할 숙제와 가능성</h2>
+  <div class="subs"><span><i>10.5.1</i>현실 세계에 적용하기</span><span><i>10.5.2</i>MDP로 공식화하기 위한 팁</span><span><i>10.5.3</i>범용 인공지능 시스템</span></div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.5.1 현실 세계에 적용하기</span>
+  <h2>현실은 시뮬레이터가 아니다</h2>
+  <div class="cols r46 mid">
+    <div class="stack">
+      <div class="card accent"><h3>😓 어려움</h3><ul class="small"><li>현실에서 시행착오는 <b>비싸고 위험</b>하다</li><li>학습에 엄청난 양의 데이터(샘플)가 필요</li><li>시뮬레이터와 현실의 차이(<b>reality gap</b>)</li></ul></div>
+      <div class="card sage"><h3>💡 해법들</h3><ul class="small"><li><b>sim2real</b> + Domain Randomization</li><li><b>오프라인 강화 학습</b>: 이미 쌓인 데이터만으로 학습</li><li><b>모방 학습</b>: 전문가의 시범을 보고 학습</li></ul></div>
+    </div>
+    <figure class="fig md"><img src="assets/fig/10-16.png" alt="그림 10-16 일반적인 강화 학습과 오프라인 강화 학습"></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.5.2 MDP로 공식화하기 위한 팁</span>
+  <h2>내 문제를 강화 학습으로 풀려면</h2>
+  <table class="tbl">
+    <tr><th style="width:18%">설계 요소</th><th>체크 포인트</th></tr>
+    <tr><td><b>상태</b></td><td>다음을 결정하는 데 필요한 정보가 다 들어 있는가? (마르코프 성질, 2장) — 부족하면 과거 프레임·이력을 포함</td></tr>
+    <tr><td><b>행동</b></td><td>이산인가 연속인가? 너무 많지는 않은가? → 알고리즘 선택(DQN 계열 vs 정책 경사 계열)</td></tr>
+    <tr><td><b>보상</b></td><td>정말 원하는 목표와 일치하는가? 희소하지 않은가? <b>보상 해킹</b>(의도치 않은 꼼수) 가능성은?</td></tr>
+    <tr><td><b>에피소드 · γ</b></td><td>끝이 있는가(일회성/지속적)? 얼마나 먼 미래까지 고려해야 하는가?</td></tr>
+    <tr><td><b>환경</b></td><td>시뮬레이터를 만들 수 있는가? 아니면 기존 로그 데이터(오프라인)만 있는가?</td></tr>
+  </table>
+  <div class="callout honey mt2"><span class="label">현실 조언</span>지도 학습이나 단순한 규칙·최적화로 풀리는 문제라면 그쪽이 먼저다. 강화 학습은 <b>순차적 의사결정</b>과 <b>장기적 보상</b>이 핵심일 때 빛난다.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.5.3 범용 인공지능 시스템</span>
+  <h2>강화 학습과 범용 인공지능</h2>
+  <div class="cols r55 mid">
+    <div>
+      <p>강화 학습은 “<b>환경과 상호작용하며 목표를 달성하는 지능</b>”을 다루는 가장 일반적인 틀이다.</p>
+      <ul class="dots">
+        <li>사람도 시행착오와 보상으로 배운다</li>
+        <li>지각(딥러닝) + 의사결정(강화 학습) + 계획(모델 기반)의 결합</li>
+        <li>최근에는 대규모 사전 학습 모델 위에 강화 학습을 더하는 흐름 (보충 슬라이드의 RLHF·추론 모델)</li>
+      </ul>
+    </div>
+    <div class="card honey">
+      <h3>🔭 열린 질문</h3>
+      <ul class="small">
+        <li>보상만으로 지능의 모든 측면을 설명할 수 있을까?</li>
+        <li>적은 경험으로 빠르게 배우려면? (샘플 효율, 메타 학습)</li>
+        <li>안전하고 사람의 의도에 맞게 행동하게 하려면? (정렬)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">10.6 정리</span>
+  <h2>책 전체 여정 돌아보기</h2>
+  <div class="flow" style="gap:8px">
+    <div class="step honey">1 밴디트<br><span class="small">탐색 vs 활용</span></div><div class="arrow">→</div>
+    <div class="step honey">2 MDP<br><span class="small">상태·수익·가치</span></div><div class="arrow">→</div>
+    <div class="step honey">3 벨만<br><span class="small">재귀 관계</span></div><div class="arrow">→</div>
+    <div class="step honey">4 DP<br><span class="small">모델 있음</span></div>
+  </div>
+  <div class="flow mt2" style="gap:8px">
+    <div class="step sky">5 MC<br><span class="small">샘플 평균</span></div><div class="arrow">→</div>
+    <div class="step sky">6 TD<br><span class="small">SARSA · Q 러닝</span></div><div class="arrow">→</div>
+    <div class="step sky">7 신경망<br><span class="small">함수 근사</span></div><div class="arrow">→</div>
+    <div class="step sky">8 DQN<br><span class="small">재생 · 목표망</span></div>
+  </div>
+  <div class="flow mt2" style="gap:8px">
+    <div class="step accent">9 정책 경사법<br><span class="small">REINFORCE · AC</span></div><div class="arrow">→</div>
+    <div class="step accent">10 한 걸음 더<br><span class="small">PPO · 레인보우 · 알파고</span></div>
+  </div>
+  <div class="callout sage mt3"><span class="label">한 문장 요약</span>모든 알고리즘은 “<b>목표값 쪽으로 추정치를 조금씩 옮긴다</b>”는 같은 뼈대 위에서, 목표값을 무엇으로 만들고(MC·TD·max) 무엇을 근사하느냐(표·신경망, 가치·정책)의 차이다.</div>
+</section>
+
+<section class="slide bridge">
+  <div class="kicker">THANK YOU</div>
+  <div class="q">감사합니다 🙌<br><span style="font-size:28px;font-weight:600">질문과 토론</span></div>
+  <div class="next" style="max-width:900px;line-height:1.7">
+    <b>더 공부하려면</b> · 저장소의 <code class="inline">notebooks/</code> (Colab·Kaggle에서 바로 실행) · <code class="inline">pytorch/</code> 포팅 코드<br>
+    Sutton &amp; Barto 『Reinforcement Learning: An Introduction』 · Gymnasium 문서 · OpenAI Spinning Up
+  </div>
+  <div><a class="btn-next" href="index.html">강의 목차로</a><a class="btn-next ghost" href="bridge.html#evolve">1–10장 비교 복습</a><a class="btn-next ghost" href="ch01_bandit.html">1장부터 다시</a></div>
+</section>
+
+</div>
+</body>
+</html>

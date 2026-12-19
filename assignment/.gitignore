@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+submissions/
+results/
+tournament/data/
+student/weights.pt
+student/*.zip
+# 학생에게 나누어 주는 파일과 예시의 가중치는 저장소에 넣습니다
+!student/bots/**/weights.pt
+!tournament/demo/**/weights.pt

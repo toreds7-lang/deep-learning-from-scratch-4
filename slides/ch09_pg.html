@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9장 정책 경사법 · 밑바닥부터 시작하는 딥러닝 4</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/vendor/hljs/highlight.min.js"></script>
+<script defer src="assets/js/demos.js"></script>
+<script defer src="assets/js/deck.js"></script>
+</head>
+<body>
+<div class="deck" data-chapter="9장 · 정책 경사법" data-home="index.html">
+
+<section class="slide title-slide">
+  <div class="series">밑바닥부터 시작하는 딥러닝 ❹ · 강화 학습 편 — 사내 스터디</div>
+  <div class="chapnum">CHAPTER <b>9</b></div>
+  <h1>정책 경사법</h1>
+  <div class="subtitle">가치를 거치지 않고, 정책을 직접 최적화한다</div>
+  <div class="chips"><span>목적 함수 J(θ)</span><span>∇log π 트릭</span><span>REINFORCE</span><span>베이스라인</span><span>행위자-비평자</span><span>+ 부록 D 증명</span></div>
+  <div class="sun">🎯</div>
+  <div class="meta">→ / Space 다음 · ← 이전 · M 슬라이드 목록 · N 발표자 노트 · F 전체화면</div>
+  <aside class="notes">8장까지는 가치 기반(value-based) 기법이었습니다. 이번 장은 정책 자체를 신경망으로 두고 기울기로 직접 개선하는 정책 기반(policy-based) 기법입니다. PPO 같은 최신 알고리즘, LLM의 RLHF도 이 계열입니다.</aside>
+</section>
+
+<section class="slide" data-title="이번 장의 로드맵">
+  <span class="kicker">ROADMAP</span>
+  <h2>이번 장의 로드맵</h2>
+  <div class="agenda">
+    <div class="item"><div class="n">9.1</div><div><div class="t">가장 간단한 정책 경사법</div><div class="d">도출 · 알고리즘 · 구현</div></div></div>
+    <div class="item"><div class="n">9.2</div><div><div class="t">REINFORCE</div><div class="d">알고리즘 · 구현</div></div></div>
+    <div class="item demo-mark"><div class="n">9.3</div><div><div class="t">베이스라인</div><div class="d">아이디어 · 베이스라인을 적용한 정책 경사법</div></div></div>
+    <div class="item"><div class="n">9.4</div><div><div class="t">행위자-비평자</div><div class="d">도출 · 구현</div></div></div>
+    <div class="item"><div class="n">9.5</div><div><div class="t">정책 기반 기법의 장점</div><div class="d">연속 행동 · 부드러운 정책 변화</div></div></div>
+    <div class="item"><div class="n">D</div><div><div class="t">부록 D · 정책 경사법 증명</div><div class="d">정책 경사 정리 · 베이스라인 (심화)</div></div></div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">9.1</div>
+  <h2>가장 간단한 정책 경사법</h2>
+  <div class="subs"><span><i>9.1.1</i>정책 경사법 도출</span><span><i>9.1.2</i>정책 경사법 알고리즘</span><span><i>9.1.3</i>정책 경사법 구현</span></div>
+  <div class="hook">정책을 신경망으로 표현하고, 기대 수익이 커지는 방향으로 매개변수를 움직인다</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.1.1 정책 경사법 도출</span>
+  <h2>목적 함수: 기대 수익을 최대화</h2>
+  <div class="cols r55 mid">
+    <div>
+      <div class="eq"><span class="tag">정책 = 신경망</span>$\pi_\theta(a \mid s)$ &nbsp;<span class="small">(출력층 소프트맥스 → 행동 확률)</span></div>
+      <div class="eq big"><span class="tag accent">목적 함수</span>$J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[\, G(\tau) \,\big]$</div>
+      <div class="eq"><span class="tag sage">경사 상승법</span>$\theta \leftarrow \theta + \alpha\, \nabla_\theta J(\theta)$</div>
+    </div>
+    <div>
+      <ul class="dots">
+        <li>$\tau = (S_0, A_0, R_0, S_1, A_1, R_1, \ldots)$ : <b>궤적</b>(에피소드)</li>
+        <li>$G(\tau)$ : 그 궤적의 수익</li>
+        <li>손실을 줄이는 경사 <b>하강</b>이 아니라, 목적 함수를 키우는 경사 <b>상승</b></li>
+      </ul>
+      <div class="callout honey"><span class="label">문제</span>$J$는 기댓값이라 직접 미분할 수 없다. $\nabla_\theta J$를 어떻게 구할까?</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.1.1 정책 경사법 도출</span>
+  <h2>정책 경사 (증명은 부록 D)</h2>
+  <div class="eq hero"><span class="tag accent">정책 경사</span>$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\Big[\, \displaystyle\sum_{t=0}^{T} G(\tau)\, \nabla_\theta \log \pi_\theta(A_t \mid S_t) \,\Big]$</div>
+  <figure class="fig sm mt1" style="align-self:center"><img src="assets/fig/9-1.png" style="max-height:130px" alt="그림 9-1 정책 경사법으로 계산하는 과정"></figure>
+  <div class="cols mt1">
+    <div class="card"><h3>$\nabla_\theta \log \pi_\theta(A_t|S_t)$</h3><p class="small">행동 $A_t$를 할 확률을 <b>높이는 방향</b></p></div>
+    <div class="card accent"><h3>$\times\, G(\tau)$</h3><p class="small">결과가 좋았으면(수익 큼) 크게, 나빴으면 작게(음수면 반대로) — <b>가중치</b></p></div>
+  </div>
+  <aside class="notes">직관: 좋은 결과를 낸 궤적의 행동들은 확률을 높이고, 나쁜 결과의 행동은 확률을 낮춘다. 환경 모델 p(s'|s,a)가 식에 전혀 등장하지 않는다는 점이 중요합니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.1.2 정책 경사법 알고리즘</span>
+  <h2>몬테카를로 샘플링으로 근사</h2>
+  <div class="eq big">$\nabla_\theta J(\theta) \approx \displaystyle\sum_{t=0}^{T} G(\tau)\, \nabla_\theta \log \pi_\theta(A_t \mid S_t)$ &nbsp;<span class="small">(궤적 1개로 근사)</span></div>
+  <div class="flow mt2" style="justify-content:center">
+    <div class="step sky">① 정책 π<sub>θ</sub>로 에피소드 1회 실행</div><div class="arrow">→</div>
+    <div class="step honey">② 수익 G(τ) 계산</div><div class="arrow">→</div>
+    <div class="step accent">③ 손실 $-\sum_t G \log \pi_\theta(A_t|S_t)$ 역전파</div><div class="arrow">→</div>
+    <div class="step sage">④ θ 갱신</div>
+  </div>
+  <div class="callout sky mt3"><span class="label">구현 요령</span>딥러닝 프레임워크의 옵티마이저는 손실을 <b>최소화</b>한다. 그래서 목적 함수에 마이너스를 붙인 $L(\theta) = -\sum_t G(\tau)\log\pi_\theta(A_t|S_t)$를 손실로 쓴다.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.1.3 정책 경사법 구현</span>
+  <h2>Policy 신경망과 Agent</h2>
+  <div class="cols r64">
+<pre class="xs" data-file="ch09/simple_pg.py (간략화)"><code class="language-python">class Policy(Model):
+    def __init__(self, action_size):
+        super().__init__()
+        self.l1, self.l2 = L.Linear(128), L.Linear(action_size)
+    def forward(self, x):   # 소프트맥스 → 행동 확률
+        return F.softmax(self.l2(F.relu(self.l1(x))))
+
+class Agent:
+    def get_action(self, state):
+        probs = self.pi(state[np.newaxis, :])[0]
+        action = np.random.choice(len(probs), p=probs.data)
+        return action, probs[action]   # 행동과 그 확률
+
+    def update(self):
+        self.pi.cleargrads()
+        G, loss = 0, 0
+        for reward, prob in reversed(self.memory):  # 수익 G 계산
+            G = reward + self.gamma * G
+        for reward, prob in self.memory:            # 손실 계산
+            loss += -F.log(prob) * G
+        loss.backward()
+        self.optimizer.update()
+        self.memory = []</code></pre>
+    <div>
+      <figure class="fig md"><img src="assets/fig/9-3.png" alt="그림 9-3 100번의 실험을 평균한 결과"></figure>
+      <p class="small mt1">카트 폴 3,000 에피소드, 100회 평균. 학습은 되지만 <b>느리고</b> 1회 실행은 매우 들쭉날쭉하다(그림 9-2).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">9.2</div>
+  <h2>REINFORCE</h2>
+  <div class="subs"><span><i>9.2.1</i>REINFORCE 알고리즘</span><span><i>9.2.2</i>REINFORCE 구현</span></div>
+  <div class="hook">“과거의 보상은 지금 행동과 무관하다” — 1992년 Williams</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.2.1 REINFORCE 알고리즘</span>
+  <h2>G(τ) 대신 G<sub>t</sub> 사용</h2>
+  <div class="cols">
+    <div class="eq"><span class="tag">9.1 버전</span>$\displaystyle\sum_{t} G(\tau)\, \nabla_\theta \log \pi_\theta(A_t \mid S_t)$</div>
+    <div class="eq"><span class="tag accent">REINFORCE</span>$\displaystyle\sum_{t} G_t\, \nabla_\theta \log \pi_\theta(A_t \mid S_t)$</div>
+  </div>
+  <div class="eq mt1">$G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ &nbsp;<span class="small">— 시점 $t$ <b>이후</b>의 보상만</span></div>
+  <div class="cols mt2">
+    <div class="card"><h3>왜?</h3><p class="small">행동 $A_t$는 그 <b>이전</b>의 보상 $R_0, \ldots, R_{t-1}$에 영향을 줄 수 없다. 그런데도 $G(\tau)$에 포함시키면 쓸데없는 <b>노이즈</b>가 된다.</p></div>
+    <div class="card sage"><h3>효과</h3><p class="small">기댓값(정답 방향)은 그대로, <b>분산은 감소</b> → 더 안정적이고 빠른 학습</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.2.2 REINFORCE 구현</span>
+  <h2>바뀌는 곳은 update() 단 한 곳</h2>
+  <div class="cols r55 mid">
+<pre class="lg" data-file="ch09/reinforce.py"><code class="language-python">def update(self):
+    self.pi.cleargrads()
+
+    G, loss = 0, 0
+    for reward, prob in reversed(self.memory):
+        G = reward + self.gamma * G  # 수익 G_t
+        loss += -F.log(prob) * G     # 손실
+
+    loss.backward()
+    self.optimizer.update()
+    self.memory = []</code></pre>
+    <div>
+      <figure class="fig md"><img src="assets/fig/9-4.png" alt="그림 9-4 REINFORCE 결과"></figure>
+      <p class="small mt1">뒤에서부터 $G_t$를 갱신하며 <b>같은 루프에서</b> 손실을 더한다. 100회 평균(오른쪽)이 9.1 버전보다 훨씬 빨리 상승.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">9.3</div>
+  <h2>베이스라인</h2>
+  <div class="subs"><span><i>9.3.1</i>베이스라인 아이디어</span><span><i>9.3.2</i>베이스라인을 적용한 정책 경사법</span></div>
+  <div class="hook">절대 점수가 아니라 “기대보다 잘했는가”로 평가하자</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.3.1 베이스라인 아이디어</span>
+  <h2>시험 성적으로 이해하기</h2>
+  <div class="cols c3 mid">
+    <figure class="fig sm"><img src="assets/fig/9-5.png" alt="그림 9-5 세 명의 시험 성적"></figure>
+    <figure class="fig sm"><img src="assets/fig/9-6.png" alt="그림 9-6 세 명의 이전 시험 성적"></figure>
+    <figure class="fig sm"><img src="assets/fig/9-7.png" alt="그림 9-7 실제 결과와 예측값의 차이"></figure>
+  </div>
+  <div class="cols c3 small center mt1">
+    <p>이번 성적: A 90, B 40, C 50</p>
+    <p>과거 성적을 보면 A는 원래 잘하고, B·C는 보통</p>
+    <p>과거 평균과의 <b>차이</b>: A +8, B −6, C +1<br>→ 값의 범위(분산)가 훨씬 작다</p>
+  </div>
+  <div class="callout honey"><span class="label">핵심</span>어떤 값 $x$에서 “예측값” $b$를 빼면, 정보는 그대로 두면서 <b>분산을 줄일</b> 수 있다.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.3.2 베이스라인을 적용한 정책 경사법</span>
+  <h2>$G_t$에서 베이스라인 $b(S_t)$를 뺀다</h2>
+  <div class="eq hero"><span class="tag accent">베이스라인 적용</span>$\nabla_\theta J(\theta) = \mathbb{E}\Big[\, \displaystyle\sum_{t} \big(G_t - b(S_t)\big)\, \nabla_\theta \log \pi_\theta(A_t \mid S_t) \,\Big]$</div>
+  <div class="cols r46 mid mt2">
+    <figure class="fig sm"><img src="assets/fig/9-8.png" alt="그림 9-8 막대가 균형을 잃은 상태"></figure>
+    <ul class="dots">
+      <li>$b(S_t)$가 상태에만 의존하면 기댓값은 <b>변하지 않는다</b> (부록 D)</li>
+      <li>보통 가치 함수 $b(S_t) = V_w(S_t)$를 신경망으로 학습해 사용</li>
+      <li>예: 막대가 이미 쓰러지는 중이면 어떤 행동이든 수익이 낮다 → 베이스라인을 빼면 “그 상황에서 상대적으로 나은 행동”을 학습</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: 베이스라인의 효과">
+  <h2 style="margin-bottom:10px">직접 돌려보기: 베이스라인이 있을 때 vs 없을 때</h2>
+  <div class="demo" data-demo="pgbaseline"></div>
+  <aside class="notes">보상이 모두 양수(5, 6, 7)라서, 베이스라인이 없으면 무엇을 선택하든 그 행동의 확률이 올라갑니다. 그래서 운에 따라 잘못된 행동에 쏠리기 쉽습니다. ‘30회 평균 비교’로 두 곡선의 차이를 보여주세요. 베이스라인은 지금까지 받은 보상의 이동 평균입니다.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">9.4</div>
+  <h2>행위자-비평자</h2>
+  <div class="subs"><span><i>9.4.1</i>행위자-비평자 도출</span><span><i>9.4.2</i>행위자-비평자 구현</span></div>
+  <div class="hook">정책(행위자)과 가치 함수(비평자)를 함께 학습한다 — 가치 기반 + 정책 기반</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.4.1 행위자-비평자 도출</span>
+  <h2>$G_t$ 대신 TD 목표를 쓰자</h2>
+  <div class="cols r46 mid">
+    <figure class="fig md"><img src="assets/fig/9-10.png" alt="그림 9-10 몬테카를로법과 TD법 비교"></figure>
+    <div>
+      <div class="eq hero"><span class="tag accent">행위자-비평자</span>$\nabla_\theta J \approx \displaystyle\sum_t \big(\underbrace{R_t + \gamma V_w(S_{t+1})}_{G_t\text{ 대신}} - V_w(S_t)\big)\, \nabla_\theta \log \pi_\theta(A_t|S_t)$</div>
+      <div class="cols mt1" style="gap:14px">
+        <div class="card accent"><h3>🎭 행위자 (Actor)</h3><p class="small">정책 $\pi_\theta$ — 행동을 고른다</p></div>
+        <div class="card sky"><h3>🧐 비평자 (Critic)</h3><p class="small">가치 $V_w$ — 행동을 평가한다 (TD로 학습)</p></div>
+      </div>
+      <p class="small mt1">MC → TD로 바꾼 것처럼, 에피소드가 끝나길 기다리지 않고 <b>매 단계</b> 갱신. 분산은 더 작아지지만 편향이 생긴다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.4.2 행위자-비평자 구현</span>
+  <h2>두 개의 신경망, 두 개의 손실</h2>
+  <div class="cols r64 mid">
+<pre class="xs" data-file="ch09/actor_critic.py"><code class="language-python">def update(self, state, action_prob, reward, next_state, done):
+    state = state[np.newaxis, :]
+    next_state = next_state[np.newaxis, :]
+
+    # 가치 함수(self.v)의 손실: TD 목표에 회귀
+    target = reward + self.gamma * self.v(next_state) * (1 - done)
+    target.unchain()
+    v = self.v(state)
+    loss_v = F.mean_squared_error(v, target)
+
+    # 정책(self.pi)의 손실: TD 오차를 가중치로
+    delta = target - v
+    delta.unchain()
+    loss_pi = -F.log(action_prob) * delta
+
+    self.v.cleargrads()
+    self.pi.cleargrads()
+    loss_v.backward()
+    loss_pi.backward()
+    self.optimizer_v.update()
+    self.optimizer_pi.update()</code></pre>
+    <div>
+      <figure class="fig md"><img src="assets/fig/9-11.png" alt="그림 9-11 행위자-비평자 결과"></figure>
+      <p class="small mt1">PolicyNet(128→2, softmax)과 ValueNet(128→1). 100회 평균에서 가장 빠르고 안정적으로 학습.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.5 정책 기반 기법의 장점</span>
+  <h2>왜 정책을 직접 학습할까?</h2>
+  <div class="cols r64">
+    <div class="cols c3" style="gap:14px">
+      <div class="card"><span class="icon">🎯</span><h3>직접 모델링</h3><p class="small">우리가 원하는 건 결국 정책. 가치 함수가 복잡해도 정책은 단순할 수 있다.</p></div>
+      <div class="card honey"><span class="icon">🎚️</span><h3>연속 행동</h3><p class="small">정규분포의 평균·분산을 출력해 샘플링 → 로봇 관절 각도 같은 <b>연속값</b> 행동 가능</p></div>
+      <div class="card sage"><span class="icon">🌊</span><h3>부드러운 변화</h3><p class="small">argmax처럼 행동이 갑자기 뒤바뀌지 않고 확률이 <b>서서히</b> 변해 학습이 안정적</p></div>
+    </div>
+    <figure class="fig sm"><img src="assets/fig/9-9.png" style="max-height:230px" alt="그림 9-9 가치 기반 기법과 정책 기반 기법"></figure>
+  </div>
+  <figure class="fig sm mt1" style="align-self:center"><img src="assets/fig/9-13.png" style="max-height:140px" alt="그림 9-13 연속적인 값을 출력하는 신경망"></figure>
+  <aside class="notes">벤 다이어그램의 겹친 부분(초록)이 행위자-비평자처럼 두 가지를 모두 쓰는 기법입니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker plum">부록 D.1 · 심화</span>
+  <h2>정책 경사 정리의 도출</h2>
+  <div class="eq" style="text-align:left">$$\begin{aligned}
+  \nabla_\theta J(\theta) &amp;= \nabla_\theta \sum_\tau p(\tau|\theta)\, G(\tau) = \sum_\tau p(\tau|\theta)\, \nabla_\theta \log p(\tau|\theta)\, G(\tau) &amp;&amp; \because\ \nabla p = p\,\nabla \log p \\
+  &amp;= \mathbb{E}_{\tau}\big[\, G(\tau)\, \nabla_\theta \log p(\tau|\theta) \,\big]
+  \end{aligned}$$</div>
+  <div class="eq" style="text-align:left">$$\begin{aligned}
+  p(\tau|\theta) &amp;= p(S_0)\prod_t \pi_\theta(A_t|S_t)\, p(S_{t+1}|S_t, A_t) \\
+  \nabla_\theta \log p(\tau|\theta) &amp;= \sum_t \nabla_\theta \log \pi_\theta(A_t|S_t) \quad (\text{상태 전이 항은 } \theta\text{와 무관 → 0})
+  \end{aligned}$$</div>
+  <div class="callout sage"><span class="label">결론</span>$\nabla_\theta J(\theta) = \mathbb{E}_\tau\big[\sum_t G(\tau)\nabla_\theta \log\pi_\theta(A_t|S_t)\big]$ — 환경 모델 없이 샘플만으로 계산할 수 있다.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker plum">부록 D.2 · 심화</span>
+  <h2>베이스라인을 빼도 기댓값이 그대로인 이유</h2>
+  <div class="eq big" style="text-align:left">$$\begin{aligned}
+  \mathbb{E}_{A \sim \pi_\theta}\big[\, b(S)\, \nabla_\theta \log \pi_\theta(A|S) \,\big]
+  &amp;= b(S) \sum_a \pi_\theta(a|S)\, \frac{\nabla_\theta \pi_\theta(a|S)}{\pi_\theta(a|S)} \\
+  &amp;= b(S)\, \nabla_\theta \sum_a \pi_\theta(a|S) = b(S)\, \nabla_\theta 1 = 0
+  \end{aligned}$$</div>
+  <ul class="dots mt2">
+    <li>확률의 합은 항상 1이므로 그 기울기는 0 → 베이스라인 항의 기댓값은 <b>0</b></li>
+    <li>따라서 $b(S_t)$는 행동 $A_t$에 의존하지 않는 한 무엇이든 <b>편향 없이</b> 뺄 수 있다 — 분산만 줄어든다</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <span class="kicker">9.6 정리</span>
+  <h2>9장 핵심 정리</h2>
+  <table class="tbl compact">
+    <tr><th>기법</th><th>$\nabla_\theta \log \pi_\theta(A_t|S_t)$에 곱하는 가중치</th><th>특징</th></tr>
+    <tr><td>가장 간단한 정책 경사법</td><td>$G(\tau)$</td><td>분산 매우 큼</td></tr>
+    <tr><td>REINFORCE</td><td>$G_t$</td><td>과거 보상 제거</td></tr>
+    <tr><td>베이스라인</td><td>$G_t - b(S_t)$</td><td>분산 감소, 편향 없음</td></tr>
+    <tr class="hi"><td>행위자-비평자</td><td>$R_t + \gamma V_w(S_{t+1}) - V_w(S_t)$</td><td>매 단계 갱신 (TD)</td></tr>
+  </table>
+  <ol class="takeaways mt2">
+    <li>정책 경사법: 정책 $\pi_\theta$를 직접 신경망으로 두고 $J(\theta)$를 <b>경사 상승</b>. 핵심 도구는 $\nabla\log\pi$.</li>
+    <li>가중치를 더 정교하게 바꿀수록 <b>분산이 줄고</b> 학습이 빨라진다. 연속 행동도 다룰 수 있다.</li>
+  </ol>
+</section>
+
+<section class="slide bridge">
+  <div class="kicker">NEXT</div>
+  <div class="q">DQN과 정책 경사법 — 두 줄기는 이후 <span class="hl">어떻게 발전</span>했을까?<br>그리고 현실 세계에서는 어디에 쓰이고 있을까?</div>
+  <div class="next">10장 <b>한 걸음 더</b> — A3C, DDPG, PPO, 레인보우, 알파고, 그리고 남은 과제</div>
+  <div><a class="btn-next" href="ch10_beyond.html">10장으로 →</a><a class="btn-next ghost" href="bridge.html#t9">9장과 10장 비교</a><a class="btn-next ghost" href="index.html">강의 목차</a></div>
+</section>
+
+</div>
+</body>
+</html>

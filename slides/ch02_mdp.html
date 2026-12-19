@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2장 마르코프 결정 과정 · 밑바닥부터 시작하는 딥러닝 4</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/vendor/hljs/highlight.min.js"></script>
+<script defer src="assets/js/demos.js"></script>
+<script defer src="assets/js/deck.js"></script>
+</head>
+<body>
+<div class="deck" data-chapter="2장 · 마르코프 결정 과정" data-home="index.html">
+
+<section class="slide title-slide">
+  <div class="series">밑바닥부터 시작하는 딥러닝 ❹ · 강화 학습 편 — 사내 스터디</div>
+  <div class="chapnum">CHAPTER <b>2</b></div>
+  <h1>마르코프 결정 과정</h1>
+  <div class="subtitle">행동이 상황을 바꾼다 — 상태가 있는 문제를 수식으로</div>
+  <div class="chips"><span>상태 전이 p(s′|s,a)</span><span>보상 함수 r(s,a,s′)</span><span>정책 π(a|s)</span><span>수익과 할인율 γ</span><span>상태 가치 함수</span><span>최적 정책</span></div>
+  <div class="sun">🗺️</div>
+  <div class="meta">→ / Space 다음 · ← 이전 · M 슬라이드 목록 · N 발표자 노트 · F 전체화면</div>
+  <aside class="notes">1장의 밴디트 문제는 상태가 없었습니다. 이번 장에서는 에이전트의 행동에 따라 상태가 바뀌는 문제를 MDP라는 틀로 정식화합니다. 이후 모든 장이 이 틀 위에서 진행됩니다.</aside>
+</section>
+
+<section class="slide" data-title="이번 장의 로드맵">
+  <span class="kicker">ROADMAP</span>
+  <h2>이번 장의 로드맵</h2>
+  <div class="agenda">
+    <div class="item"><div class="n">2.1</div><div><div class="t">마르코프 결정 과정(MDP)이란?</div><div class="d">구체적인 예 · 에이전트와 환경의 상호작용</div></div></div>
+    <div class="item"><div class="n">2.2</div><div><div class="t">환경과 에이전트를 수식으로</div><div class="d">상태 전이 · 보상 함수 · 에이전트의 정책</div></div></div>
+    <div class="item demo-mark"><div class="n">2.3</div><div><div class="t">MDP의 목표</div><div class="d">일회성/지속적 과제 · 수익 · 상태 가치 함수 · 최적 정책</div></div></div>
+    <div class="item"><div class="n">2.4</div><div><div class="t">MDP 예제</div><div class="d">백업 다이어그램 · 최적 정책 찾기</div></div></div>
+    <div class="item"><div class="n">2.5</div><div><div class="t">정리</div><div class="d">MDP 구성 요소 한눈에 보기</div></div></div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">2.1</div>
+  <h2>마르코프 결정 과정(MDP)이란?</h2>
+  <div class="subs"><span><i>2.1.1</i>구체적인 예</span><span><i>2.1.2</i>에이전트와 환경의 상호작용</span></div>
+  <div class="hook">MDP = <b>M</b>arkov <b>D</b>ecision <b>P</b>rocess — 에이전트의 행동에 따라 상태가 바뀌는 문제</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.1.1 구체적인 예</span>
+  <h2>그리드 월드: 행동이 상태를 바꾼다</h2>
+  <div class="cols r46 mid">
+    <div class="stack">
+      <figure class="fig sm"><img src="assets/fig/2-1.png" alt="그림 2-1 그리드 월드"></figure>
+      <ul class="dots">
+        <li>로봇(에이전트)은 <b>왼쪽/오른쪽</b>으로 이동</li>
+        <li>사과: <b>+1</b>, 폭탄: <b>−2</b>, 나머지: 0</li>
+        <li>로봇의 <b>위치 = 상태</b></li>
+      </ul>
+    </div>
+    <figure class="fig lg"><img src="assets/fig/2-2.png" alt="그림 2-2 MDP의 상태 전이"></figure>
+  </div>
+  <aside class="notes">밴디트에서는 어떤 슬롯머신을 당겨도 다음 상황은 같았습니다. 여기서는 왼쪽으로 가느냐 오른쪽으로 가느냐에 따라 다음 위치, 즉 상태가 달라집니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.1.1 구체적인 예</span>
+  <h2>눈앞의 보상이 아니라 미래까지의 총합</h2>
+  <figure class="fig md" style="align-self:center;max-width:820px"><img src="assets/fig/2-3.png" alt="그림 2-3 또 다른 세계"></figure>
+  <div class="cols mt2">
+    <div class="card"><h3>👈 왼쪽으로 가면</h3><p class="small">곧 사과 <b>+1</b>. 당장은 이득이지만 그걸로 끝.</p></div>
+    <div class="card accent"><h3>👉 오른쪽으로 가면</h3><p class="small">폭탄 <b>−2</b>를 감수해야 하지만, 그 너머에 사과 더미 <b>+6</b>.</p></div>
+  </div>
+  <div class="callout honey"><span class="label">핵심</span>MDP에서 에이전트는 <b>현재의 보상</b>이 아니라 <b>미래에 얻을 보상의 총합</b>을 극대화해야 합니다.</div>
+  <aside class="notes">밴디트와의 가장 큰 차이입니다. 행동이 미래를 바꾸므로, 장기적인 관점이 필요해집니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.1.2 에이전트와 환경의 상호작용</span>
+  <h2>MDP의 사이클</h2>
+  <div class="cols r46 mid">
+    <figure class="fig"><img src="assets/fig/2-4.png" alt="그림 2-4 MDP의 사이클"></figure>
+    <div>
+      <ol>
+        <li>시간 $t$에 에이전트가 상태 $S_t$를 관찰</li>
+        <li>정책에 따라 행동 $A_t$ 선택</li>
+        <li>환경이 보상 $R_t$를 주고, 다음 상태 $S_{t+1}$로 전이</li>
+      </ol>
+      <div class="eq">$S_0,\ A_0,\ R_0,\ S_1,\ A_1,\ R_1,\ S_2,\ A_2,\ R_2,\ \ldots$</div>
+      <div class="callout sky"><span class="label">표기 주의</span>이 책은 $(S_t, A_t)$에서 받는 보상을 $R_t$로 씁니다. Sutton &amp; Barto 교재는 같은 보상을 $R_{t+1}$로 씁니다 — 다른 자료를 볼 때 헷갈리지 마세요.</div>
+    </div>
+  </div>
+  <aside class="notes">이 시계열(궤적, trajectory)이 강화 학습 데이터의 기본 형태입니다. 이후 장에서 몬테카를로법은 이 시계열 전체를, TD법은 한 칸씩을 사용합니다.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">2.2</div>
+  <h2>환경과 에이전트를 수식으로</h2>
+  <div class="subs"><span><i>2.2.1</i>상태 전이</span><span><i>2.2.2</i>보상 함수</span><span><i>2.2.3</i>에이전트의 정책</span></div>
+  <div class="hook">환경 = 상태 전이 + 보상 함수 &nbsp;·&nbsp; 에이전트 = 정책</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.2.1 상태 전이</span>
+  <h2>결정적 전이 vs 확률적 전이</h2>
+  <figure class="fig md" style="align-self:center"><img src="assets/fig/2-5.png" alt="그림 2-5 결정적/확률적 상태 전이"></figure>
+  <div class="cols mt2">
+    <div class="eq"><span class="tag">결정적 (deterministic)</span>$s' = f(s, a)$</div>
+    <div class="eq"><span class="tag accent">확률적 (stochastic)</span>$p(s' \mid s, a)$</div>
+  </div>
+  <p class="small center">예: 바닥이 미끄러워 “왼쪽”을 선택해도 0.9 확률로만 왼쪽으로 가고, 0.1 확률로 제자리</p>
+  <aside class="notes">결정적 전이는 확률적 전이의 특수한 경우입니다(한 상태에 확률 1). 그래서 일반적으로 p(s'|s,a)로 표현합니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.2.1 상태 전이</span>
+  <h2>마르코프 성질 <span class="en">Markov property</span></h2>
+  <div class="cols r55 mid">
+    <div>
+      <figure class="fig md"><img src="assets/fig/2-6.png" alt="그림 2-6 상태 전이 확률의 예"></figure>
+    </div>
+    <div>
+      <div class="eq big">$p(s' \mid s, a)$</div>
+      <p>다음 상태 $s'$는 <b>현재 상태 $s$와 행동 $a$</b>에만 의존한다.</p>
+      <ul class="dots">
+        <li>과거에 어떤 상태·행동을 거쳐 왔는지는 <b>필요 없다</b></li>
+        <li>이 성질 덕분에 문제를 다루기 쉬워진다 (계산 가능)</li>
+        <li>필요한 정보를 모두 “상태”에 담도록 설계하는 것이 요령 <span class="small">(예: 8장 아타리 — 프레임 4장을 쌓아 하나의 상태로)</span></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">마르코프 성질이 없다면 과거 이력 전체를 조건으로 확률을 정의해야 하고, 조합이 폭발합니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.2.2 보상 함수</span>
+  <h2>보상 함수 $r(s, a, s')$</h2>
+  <div class="cols r55 mid">
+    <figure class="fig"><img src="assets/fig/2-7.png" alt="그림 2-7 보상 함수의 예"></figure>
+    <div>
+      <p>상태 $s$에서 행동 $a$를 하여 $s'$로 갔을 때 받는 보상.</p>
+      <div class="eq">$r(s = L2,\ a = \text{Left},\ s' = L1) = 1$</div>
+      <ul class="dots">
+        <li>이 책의 예제에서는 보상이 <b>결정적</b>으로 정해진다고 가정</li>
+        <li>보상이 확률적이라도 기댓값을 쓰면 같은 틀로 다룰 수 있다</li>
+        <li>문제에 따라 $r(s,a)$, $r(s')$처럼 더 단순해지기도 한다</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">그리드 월드 코드의 reward(state, action, next_state)가 정확히 이 함수입니다. 실제 구현은 다음 칸의 보상만 봅니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.2.3 에이전트의 정책</span>
+  <h2>정책: 상태를 보고 행동을 정하는 규칙</h2>
+  <figure class="fig md" style="align-self:center"><img src="assets/fig/2-8.png" alt="그림 2-8 결정적 정책과 확률적 정책"></figure>
+  <div class="cols mt2">
+    <div class="eq"><span class="tag">결정적 정책</span>$a = \mu(s)$</div>
+    <div class="eq"><span class="tag accent">확률적 정책</span>$\pi(a \mid s)$ &nbsp;<span class="small">예: π(Left|L3)=0.4, π(Right|L3)=0.6</span></div>
+  </div>
+  <p class="center">마르코프 성질 덕분에 정책도 <b>현재 상태만</b> 보면 충분하다</p>
+  <aside class="notes">μ는 deterministic, π는 확률 분포입니다. 결정적 정책도 확률 1을 한 행동에 몰아준 확률적 정책으로 볼 수 있습니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.2 정리</span>
+  <h2>MDP의 구성 요소</h2>
+  <table class="tbl">
+    <tr><th style="width:24%">요소</th><th style="width:22%">기호</th><th>의미</th><th style="width:16%">누구의 것?</th></tr>
+    <tr><td>상태</td><td>$S_t,\ s$</td><td>에이전트가 놓인 상황</td><td>환경</td></tr>
+    <tr><td>행동</td><td>$A_t,\ a$</td><td>에이전트가 취하는 동작</td><td>에이전트</td></tr>
+    <tr><td>상태 전이 확률</td><td>$p(s' \mid s,a)$</td><td>행동 후 다음 상태가 될 확률</td><td>환경</td></tr>
+    <tr><td>보상 함수</td><td>$r(s,a,s')$</td><td>전이할 때 받는 보상</td><td>환경</td></tr>
+    <tr class="hi"><td>정책</td><td>$\pi(a \mid s)$</td><td>상태에서 행동을 고를 확률</td><td>에이전트</td></tr>
+    <tr><td>할인율</td><td>$\gamma$</td><td>미래 보상을 얼마나 할인할지 (다음 절)</td><td>문제 설정</td></tr>
+  </table>
+  <div class="callout sage mt2"><span class="label">한 줄 요약</span>환경 = $p$와 $r$, 에이전트 = $\pi$. 강화 학습은 $p$와 $r$이 주어진(또는 모르는) 상황에서 <b>좋은 $\pi$를 찾는 문제</b>입니다.</div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">2.3</div>
+  <h2>MDP의 목표</h2>
+  <div class="subs"><span><i>2.3.1</i>일회성 과제와 지속적 과제</span><span><i>2.3.2</i>수익</span><span><i>2.3.3</i>상태 가치 함수</span><span><i>2.3.4</i>최적 정책과 최적 가치 함수</span></div>
+  <div class="hook">“좋은 정책”을 수식으로 정의하자</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.3.1 일회성 과제와 지속적 과제</span>
+  <h2>끝이 있는 문제 vs 끝이 없는 문제</h2>
+  <div class="cols r46 mid">
+    <div class="stack">
+      <div class="card sky"><h3>일회성 과제 <span class="small">episodic task</span></h3><p class="small">끝(종료 상태)이 있다. 시작 → 끝까지를 <b>에피소드</b>라고 부른다.</p><p class="small">예: 바둑 한 판, 미로 탈출, 게임 한 판</p></div>
+      <div class="card honey"><h3>지속적 과제 <span class="small">continuing task</span></h3><p class="small">끝이 없다. 영원히 상호작용이 이어진다.</p><p class="small">예: 재고 관리, 주식 자동 매매, 공조 제어</p></div>
+    </div>
+    <figure class="fig"><img src="assets/fig/2-9.png" alt="그림 2-9 끝이 있는 문제의 예"></figure>
+  </div>
+  <aside class="notes">그리드 월드에서 사과에 도달하면 끝나는 설정이면 일회성 과제, 사과가 계속 재생성되면 지속적 과제입니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.3.2 수익</span>
+  <h2>수익(return): 할인된 보상의 합</h2>
+  <div class="eq hero"><span class="tag accent">수익 G</span>$G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots = \displaystyle\sum_{k=0}^{\infty} \gamma^k R_{t+k}$</div>
+  <div class="cols c3 mt2">
+    <div class="card"><h3>🔢 왜 할인?</h3><p class="small">지속적 과제에서 보상을 그냥 더하면 <b>무한대</b>가 될 수 있다. $0 \le \gamma &lt; 1$이면 유한한 값으로 수렴.</p></div>
+    <div class="card"><h3>⏳ 가까운 보상 우선</h3><p class="small">오늘의 만 원과 1년 뒤의 만 원은 다르다. 사람도 가까운 보상을 더 중시한다.</p></div>
+    <div class="card"><h3>🎛️ γ의 의미</h3><p class="small">$\gamma \to 0$: 근시안적(눈앞만). $\gamma \to 1$: 먼 미래까지 고려. 보통 0.9~0.99.</p></div>
+  </div>
+  <aside class="notes">할인율 γ는 문제 설정의 일부이자 하이퍼파라미터입니다. 매 단계 +1을 받는다면 G = 1/(1-γ)이 됩니다. γ=0.9면 10, γ=0.99면 100입니다.</aside>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: 할인율과 수익">
+  <h2 style="margin-bottom:10px">직접 돌려보기: γ를 바꾸면 수익이 어떻게 변할까?</h2>
+  <div class="demo" data-demo="discount"></div>
+  <aside class="notes">세 번째 시나리오(처음 3단계 손해 → 이후 이득)에서 γ를 0.3 → 0.9로 올려 보세요. 수익의 부호가 바뀌는 지점이 있습니다. 근시안적인 에이전트는 '투자'를 하지 않습니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.3.3 상태 가치 함수</span>
+  <h2>상태 가치 함수: 수익의 기댓값</h2>
+  <div class="eq hero"><span class="tag">상태 가치 함수 (state-value function)</span>$v_\pi(s) = \mathbb{E}_\pi\left[\, G_t \mid S_t = s \,\right]$</div>
+  <div class="cols mt2">
+    <ul class="dots">
+      <li>정책과 상태 전이가 <b>확률적</b>이면 수익 $G_t$도 매번 다르다 → <b>기댓값</b>으로 평가</li>
+      <li>“상태 $s$에서 출발해 정책 $\pi$를 따랐을 때 평균적으로 얻는 수익”</li>
+    </ul>
+    <ul class="dots accent">
+      <li>아래첨자 $\pi$: 가치는 <b>정책에 따라 달라진다</b></li>
+      <li>같은 상태라도 정책이 좋으면 가치가 높다</li>
+      <li>$\mathbb{E}_\pi[\cdot]$ = 정책 $\pi$를 따를 때의 기댓값</li>
+    </ul>
+  </div>
+  <aside class="notes">1장의 행동 가치 q(a) = E[R|A=a]와 비교해 보세요. 이번에는 '한 번의 보상' 대신 '미래 수익 전체'의 기댓값입니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.3.4 최적 정책과 최적 가치 함수</span>
+  <h2>“더 좋은 정책”과 최적 정책</h2>
+  <div class="cols c3 mid">
+    <figure class="fig sm"><img src="assets/fig/2-10.png" alt="그림 2-10"></figure>
+    <figure class="fig sm"><img src="assets/fig/2-11.png" alt="그림 2-11"></figure>
+    <figure class="fig sm"><img src="assets/fig/2-12.png" alt="그림 2-12"></figure>
+  </div>
+  <div class="cols c3 mt1 small center">
+    <p>상태마다 우열이 엇갈리면<br>π와 π′는 비교 불가</p>
+    <p><b>모든 상태에서</b> $v_{\pi'}(s) \ge v_\pi(s)$<br>→ π′가 더 좋은 정책</p>
+    <p>모든 정책보다 좋은 정책 $\pi_*$<br>= <b>최적 정책</b></p>
+  </div>
+  <div class="callout sage"><span class="label">중요한 사실</span>MDP에는 <b>결정적인 최적 정책이 적어도 하나 존재</b>합니다. 그 정책의 가치 함수 $v_*(s)$를 <b>최적 상태 가치 함수</b>라고 합니다.</div>
+  <aside class="notes">최적 정책은 모든 상태에서 동시에 최고입니다. 이런 정책이 반드시 존재한다는 것이 MDP 이론의 강력한 결과입니다(증명은 생략).</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">2.4</div>
+  <h2>MDP 예제</h2>
+  <div class="subs"><span><i>2.4.1</i>백업 다이어그램</span><span><i>2.4.2</i>최적 정책 찾기</span></div>
+  <div class="hook">두 칸짜리 그리드 월드에서 최적 정책을 손으로 찾아보자</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.4 MDP 예제</span>
+  <h2>두 칸짜리 그리드 월드</h2>
+  <div class="cols r37 mid">
+    <figure class="fig"><img src="assets/fig/2-13.png" alt="그림 2-13 두 칸짜리 그리드 월드"></figure>
+    <table class="tbl">
+      <tr><th>설정</th><th>값</th></tr>
+      <tr><td>상태</td><td>$L1$, $L2$ (두 칸)</td></tr>
+      <tr><td>행동</td><td>Left, Right</td></tr>
+      <tr><td>상태 전이</td><td><b>결정적</b> (선택한 방향으로 이동)</td></tr>
+      <tr><td>보상</td><td>L1 → L2 이동(사과): <b>+1</b> &nbsp;·&nbsp; 벽에 부딪힘: <b>−1</b> &nbsp;·&nbsp; 그 외: 0</td></tr>
+      <tr><td>사과</td><td>먹으면 다시 생긴다 → <b>지속적 과제</b></td></tr>
+      <tr><td>할인율</td><td>$\gamma = 0.9$</td></tr>
+    </table>
+  </div>
+  <aside class="notes">이 작은 예제가 3장(벨만 방정식), 4장(동적 프로그래밍)까지 계속 등장합니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.4.1 백업 다이어그램</span>
+  <h2>백업 다이어그램: 전이를 트리로 그리기</h2>
+  <div class="cols r37 mid">
+    <figure class="fig md"><img src="assets/fig/2-14.png" alt="그림 2-14 백업 다이어그램의 예"></figure>
+    <div>
+      <figure class="fig sm"><img src="assets/fig/2-15.png" alt="그림 2-15 행동이 확률적인 경우"></figure>
+      <ul class="dots mt1 small">
+        <li>흰 원: <b>상태</b>, 검은 점: <b>행동</b>, 화살표 옆 숫자: 보상</li>
+        <li>정책·전이가 결정적이면 한 줄, 확률적이면 <b>가지가 퍼져 나간다</b></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">왼쪽은 '항상 Right' 정책의 백업 다이어그램, 오른쪽은 무작위 정책입니다. 확률적이면 트리가 기하급수적으로 넓어집니다 → 3장의 벨만 방정식이 필요한 이유.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.4.2 최적 정책 찾기</span>
+  <h2>결정적 정책은 몇 개일까?</h2>
+  <div class="cols r46 mid">
+    <figure class="fig md"><img src="assets/fig/2-16.png" alt="그림 2-16 결정적 정책의 패턴"></figure>
+    <div>
+      <div class="eq big">$|\mathcal{A}|^{|\mathcal{S}|} = 2^2 = 4$</div>
+      <p>최적 정책은 결정적 정책 중에 반드시 있으므로, 4개를 모두 평가해 보면 된다.</p>
+      <div class="callout honey"><span class="label">하지만</span>상태 100개, 행동 4개면 $4^{100}$개 — 전부 평가하는 것은 불가능. 그래서 3장 이후의 <b>똑똑한 방법</b>이 필요합니다.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.4.2 최적 정책 찾기</span>
+  <h2>μ₁ (항상 Right)의 가치 계산</h2>
+  <div class="cols mid">
+    <div>
+      <h4>L1에서 출발</h4>
+      <div class="eq" style="text-align:left">$$\begin{aligned} v_{\mu_1}(L1) &amp;= 1 + 0.9(-1) + 0.9^2(-1) + \cdots \\ &amp;= 1 - \frac{0.9}{1-0.9} = \mathbf{-8} \end{aligned}$$</div>
+      <p class="small">처음 한 번 사과(+1) 후, L2에서 계속 벽에 부딪힘(−1)</p>
+    </div>
+    <div>
+      <h4>L2에서 출발</h4>
+      <div class="eq" style="text-align:left">$$\begin{aligned} v_{\mu_1}(L2) &amp;= -1 + 0.9(-1) + 0.9^2(-1) + \cdots \\ &amp;= \frac{-1}{1-0.9} = \mathbf{-10} \end{aligned}$$</div>
+      <p class="small">처음부터 계속 벽에 부딪힘</p>
+    </div>
+  </div>
+  <div class="callout sky"><span class="label">무한등비급수</span>$a + ar + ar^2 + \cdots = \dfrac{a}{1-r}\ (|r|&lt;1)$ — 정책이 결정적이라 손으로 계산할 수 있었습니다.</div>
+  <aside class="notes">같은 방식으로 μ2(L1 Right, L2 Left)를 계산하면 1 + 0 + 0.9²·1 + ... = 1/(1-0.81) = 5.26이 나옵니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.4.2 최적 정책 찾기</span>
+  <h2>네 정책의 비교 → 최적 정책은 μ₂</h2>
+  <div class="cols r55 mid">
+    <figure class="fig lg"><img src="assets/fig/2-17.png" alt="그림 2-17 각 정책의 상태 가치 함수"></figure>
+    <div>
+      <table class="tbl">
+        <tr><th>정책</th><th>L1</th><th>L2</th><th class="num">$v(L1)$</th><th class="num">$v(L2)$</th></tr>
+        <tr><td>μ₁</td><td>Right</td><td>Right</td><td class="num">−8</td><td class="num">−10</td></tr>
+        <tr class="hi"><td>μ₂</td><td>Right</td><td>Left</td><td class="num">5.26</td><td class="num">4.74</td></tr>
+        <tr><td>μ₃</td><td>Left</td><td>Right</td><td class="num">−10</td><td class="num">−10</td></tr>
+        <tr><td>μ₄</td><td>Left</td><td>Left</td><td class="num">−10</td><td class="num">−9</td></tr>
+      </table>
+      <p class="mt2">μ₂: 사과를 먹고(+1) 왼쪽으로 돌아왔다가 다시 먹으러 가는 <b>왕복 전략</b>. 모든 상태에서 가장 가치가 높다.</p>
+    </div>
+  </div>
+  <aside class="notes">μ2가 L1과 L2 두 상태 모두에서 최고이므로 최적 정책입니다. 3장 데모에서 이 값들을 직접 확인합니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">2.5 정리</span>
+  <h2>2장 핵심 정리</h2>
+  <ol class="takeaways">
+    <li>MDP: 에이전트의 행동에 따라 상태가 바뀌는 문제. <b>환경 = $p(s'|s,a)$, $r(s,a,s')$</b>, <b>에이전트 = $\pi(a|s)$</b>.</li>
+    <li><b>마르코프 성질</b>: 다음 상태는 현재 상태와 행동에만 의존한다.</li>
+    <li>목표는 <b>수익</b> $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$의 극대화. 할인율 γ로 먼 미래를 할인.</li>
+    <li><b>상태 가치 함수</b> $v_\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s]$로 정책을 평가한다.</li>
+    <li>모든 상태에서 가장 좋은 <b>최적 정책</b> $\pi_*$가 (결정적으로) 존재한다. 하지만 정책을 모두 나열하는 방법은 곧 한계에 부딪힌다.</li>
+  </ol>
+</section>
+
+<section class="slide bridge">
+  <div class="kicker">NEXT</div>
+  <div class="q">무작위 정책처럼 <span class="hl">확률적인 정책</span>이면 백업 다이어그램이 끝없이 퍼진다.<br>무한한 계산을 유한하게 바꿀 방법은?</div>
+  <div class="next">3장 <b>벨만 방정식</b> — 가치 함수를 재귀적으로 표현해 연립방정식으로 풉니다.</div>
+  <div><a class="btn-next" href="ch03_bellman.html">3장으로 →</a><a class="btn-next ghost" href="bridge.html#t2">2장과 3장 비교</a><a class="btn-next ghost" href="index.html">강의 목차</a></div>
+</section>
+
+</div>
+</body>
+</html>

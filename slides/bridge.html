@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장과 장 사이 · 밑바닥부터 시작하는 딥러닝 4</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<link rel="stylesheet" href="assets/css/bridge.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/vendor/hljs/highlight.min.js"></script>
+<script defer src="assets/js/bridge.js"></script>
+<script defer src="assets/js/deck.js"></script>
+</head>
+<body>
+<div class="deck" data-chapter="장과 장 사이" data-home="index.html">
+
+<section class="slide title-slide">
+  <div class="series">밑바닥부터 시작하는 딥러닝 ❹ · 강화 학습 편</div>
+  <div class="chapnum">1장에서 10장까지</div>
+  <h1>장과 장 사이</h1>
+  <div class="subtitle">앞 장에서 무엇이 바뀌어 다음 장이 되었나</div>
+  <div class="chips"><span>지금 여기</span><span>개념 비교</span><span>수식 비교</span><span>코드 비교</span><span>흐름도 비교</span><span>두 장 골라 비교하기</span></div>
+  <div class="sun">🧭</div>
+  <div class="meta">→ / Space 다음 · ← 이전 · M 슬라이드 목록 · N 발표자 노트 · F 전체화면</div>
+  <aside class="notes">각 장을 마칠 때마다 해당 구간(5장씩)만 열어 쓰거나, 전 과정을 마친 뒤 복습 강의로 이어서 쓸 수 있습니다. 각 장 덱의 마지막 슬라이드에 이 덱으로 오는 버튼이 있습니다.</aside>
+</section>
+
+<section class="slide" data-title="이 슬라이드를 읽는 법">
+  <span class="kicker sage">읽는 법</span>
+  <h2>한 구간은 언제나 같은 다섯 장이다</h2>
+  <div class="views">
+    <div class="card"><h3>① 지금 여기</h3>할 수 있게 된 것과 남은 문제. 답을 보기 전에 <b>먼저 예측</b>한다.</div>
+    <div class="card"><h3>② 개념</h3>그대로인 것과 바뀐 것을 표로 견준다.</div>
+    <div class="card"><h3>③ 수식</h3>바뀐 항만 색으로 짚고, 앞 장의 식으로 <b>되돌려 본다</b>.</div>
+    <div class="card"><h3>④ 코드</h3>같은 자리의 코드를 나란히 놓고 달라진 줄을 본다.</div>
+    <div class="card"><h3>⑤ 흐름도</h3>계산 순서가 어디서 달라졌는지 본다.</div>
+  </div>
+  <h4 style="margin-top:28px">색과 기호의 뜻은 어디서나 같다</h4>
+  <div class="legend4">
+    <div><span class="tag4 same">유지</span><br>앞 장과 같다</div>
+    <div><span class="tag4 chg">~ 변경</span><br>자리는 같고 내용이 바뀌었다</div>
+    <div><span class="tag4 add">+ 추가</span><br>다음 장에서 새로 생겼다</div>
+    <div><span class="tag4 del">− 제거</span><br>앞 장에만 있다</div>
+  </div>
+  <div class="callout honey" style="margin-top:26px;font-size:21px"><span class="label">지도</span>구간마다 오른쪽 위에 작은 지도가 있다. 노란 번호는 배운 장, 흰 번호는 아직 남은 장이다. 번호를 누르면 그 장에서 출발하는 구간으로 간다.</div>
+  <aside class="notes">예측 질문은 보기를 눌러도 되고, → 키를 눌러 바로 답을 펼쳐도 됩니다. 틀린 보기를 누르면 답은 나오지 않으니 다시 생각할 시간을 줄 수 있습니다.</aside>
+</section>
+
+<section class="slide" data-title="전체 지도" data-anchor="map">
+  <span class="kicker sage">전체 지도</span>
+  <h2>앞 장의 ‘남은 문제’가 다음 장의 출발점이다</h2>
+  <div class="journey">
+    <a data-to="t1" href="#"><span class="jn"><b>1</b>밴디트 문제</span><span class="got">+ 경험의 평균, ε-탐욕</span><span class="lack">상태가 없다</span></a>
+    <a data-to="t2" href="#"><span class="jn"><b>2</b>마르코프 결정 과정</span><span class="got">+ 상태, 수익, 가치의 정의</span><span class="lack">미래가 끝없이 퍼진다</span></a>
+    <a data-to="t3" href="#"><span class="jn"><b>3</b>벨만 방정식</span><span class="got">+ 한 걸음짜리 재귀식</span><span class="lack">상태가 많으면 풀기 어렵다</span></a>
+    <a data-to="t4" href="#"><span class="jn"><b>4</b>동적 프로그래밍</span><span class="got">+ 반복해서 푸는 방법</span><span class="lack">환경 모델이 있어야 한다</span></a>
+    <a data-to="t5" href="#"><span class="jn"><b>5</b>몬테카를로법</span><span class="got">+ 모델 없이 경험으로 배우기</span><span class="lack">끝나야 배울 수 있다</span></a>
+    <a data-to="t6" href="#"><span class="jn"><b>6</b>TD법</span><span class="got">+ 한 걸음마다 배우기</span><span class="lack">표에 다 담을 수 없다</span></a>
+    <a data-to="t7" href="#"><span class="jn"><b>7</b>신경망과 Q 러닝</span><span class="got">+ 신경망으로 근사하기</span><span class="lack">학습이 흔들린다</span></a>
+    <a data-to="t8" href="#"><span class="jn"><b>8</b>DQN</span><span class="got">+ 경험 재생, 목표 신경망</span><span class="lack">정책을 간접적으로만 얻는다</span></a>
+    <a data-to="t9" href="#"><span class="jn"><b>9</b>정책 경사법</span><span class="got">+ 정책을 직접 배우기</span><span class="lack">갱신이 크면 무너진다</span></a>
+    <a data-to="t9" href="#"><span class="jn"><b>10</b>한 걸음 더</span><span class="got">+ PPO, 레인보우, 알파제로</span><span class="lack">현실에 안전하게 적용하기</span></a>
+  </div>
+  <p class="small center" style="margin:16px 0 0">카드를 누르면 그 장에서 출발하는 구간으로 간다.</p>
+  <aside class="notes">초록 글씨(새로 얻은 것)와 아래 칸(남은 문제)을 번갈아 읽어 보세요. 1장의 남은 문제를 2장이 풀고, 2장의 남은 문제를 3장이 풉니다.</aside>
+</section>
+
+<!-- ===================== 1장 → 2장 ===================== -->
+<section class="slide" data-t="1" data-anchor="t1" data-title="1장 → 2장 ① 지금 여기">
+  <span class="kicker">1장 → 2장 &nbsp;① 지금 여기</span>
+  <h2>행동이 다음 상황까지 바꾼다면?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>1장까지 할 수 있게 된 것</h3><ul><li>보상을 평균 내어 행동의 가치 <span class="nw">$q(a)$를</span> 추정한다</li><li>$\varepsilon$-탐욕으로 탐색과 활용의 균형을 잡는다</li><li>변하는 문제에는 고정값 <span class="nw">$\alpha$를</span> 쓴다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>슬롯머신은 몇 번을 당겨도 상황이 그대로다. <b>상태</b>라는 개념이 없다</li><li>보상 하나만 보므로, 지금 손해 보고 나중에 크게 얻는 선택을 설명할 수 없다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">행동이 다음 상황을 바꾼다면, 1장의 <span class="nw">$q(a) = \mathbb{E}[R \mid A=a]$에</span> 무엇이 더 필요할까?</div>
+      <button class="opt">① 탐색을 줄이는 더 작은 $\varepsilon$</button>
+      <button class="opt" data-ok>② 상태 $s$, 그리고 앞으로 받을 보상까지 더한 값</button>
+      <button class="opt">③ 더 많은 슬롯머신</button>
+      <div class="ans frag">지금이 어떤 상황인지 나타내는 <b>상태 $s$</b>가 필요하다. 그리고 보상 하나 대신, 미래의 보상을 할인해 더한 <b>수익 $G$</b>로 평가해야 한다.</div>
+    </div>
+  </div>
+  <aside class="notes">바로 답을 보여 주지 말고 손을 들게 해 보세요. 2장 그림 2-3(폭탄 너머의 사과 더미)을 떠올리게 하면 쉽게 답이 나옵니다.</aside>
+</section>
+
+<section class="slide" data-t="1" data-title="1장 → 2장 ② 개념">
+  <span class="kicker">1장 → 2장 &nbsp;② 개념</span>
+  <h2>상태가 생기니, 정책도 가치도 상태마다 달라진다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">1장</span>밴디트 문제</th><th><span class="chapchip b">2장</span>마르코프 결정 과정</th><th style="width:96px">변화</th></tr>
+    <tr class="add"><td>상태</td><td>없음 (늘 같은 상황)</td><td>있음: $S_t$</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="chg"><td>행동이 바꾸는 것</td><td>보상</td><td>보상 + <b>다음 상태</b></td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>환경</td><td>슬롯머신마다 정해진 보상 확률</td><td>전이 확률 $p(s'|s,a)$ + 보상 함수 $r(s,a,s')$</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>정책</td><td>행동 하나를 고르는 규칙 ($\varepsilon$-탐욕)</td><td>상태마다 정한 행동 확률 $\pi(a|s)$</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>최대화할 것</td><td>보상 <span class="nw">$R$의</span> 기댓값</td><td>수익 <span class="nw">$G_t$의</span> 기댓값 (할인율 <span class="nw">$\gamma$)</span></td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>가치</td><td>행동의 가치 $q(a)$</td><td>상태의 가치 $v_\pi(s)$</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="del"><td>탐색과 활용</td><td>핵심 주제</td><td>잠시 쉰다. 5장에서 다시 필요해진다</td><td><span class="tag4 del">제거</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="1" data-title="1장 → 2장 ③ 수식">
+  <span class="kicker">1장 → 2장 &nbsp;③ 수식</span>
+  <h2>보상 $R$ 하나가 수익 <span class="nw">$G$로</span> 커진다</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">1장</span>$\displaystyle q(a) = \mathbb{E}\big[\,\textcolor{#B83A2B}{R} \mid \textcolor{#B83A2B}{A = a}\,\big]$</div>
+    <div class="eq after frag"><span class="tag tb">2장</span>$\displaystyle v_\pi(s) = \underbrace{\textcolor{#2F7D57}{\mathbb{E}_\pi}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{3}}}$}}\big[\,\underbrace{\textcolor{#2F7D57}{G_t}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}} \mid \underbrace{\textcolor{#2F7D57}{S_t = s}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}}\,\big], \qquad \textcolor{#2F7D57}{G_t} = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>$A=a$ → $S_t=s$</h4>‘어떤 행동을 했나’ 대신 ‘어떤 상태에서 출발했나’를 조건으로 건다.</div>
+    <div class="inc"><h4><b>2</b>$R$ → $G_t$</h4>보상 한 번이 아니라 앞으로 받을 보상을 모두 더한다. 먼 미래일수록 <span class="nw">$\gamma$로</span> 할인한다.</div>
+    <div class="inc"><h4><b>3</b>$\mathbb{E}$ → $\mathbb{E}_\pi$</h4>미래의 보상은 앞으로 어떻게 행동하느냐에 달렸다. 그래서 가치에 정책 <span class="nw">$\pi$가</span> 붙는다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span>상태가 하나뿐이고 <span class="nw">$\gamma = 0$이면</span> <span class="nw">$G_t = R_t$다.</span> 남는 것은 보상 한 번의 기댓값, 곧 1장의 밴디트다.</div>
+  <aside class="notes">γ를 0으로 놓으면 앞 장으로 돌아간다는 점을 칠판에서 직접 보여 주세요. 새 이론이 옛 이론을 포함한다는 감각이 생깁니다.</aside>
+</section>
+
+<section class="slide" data-t="1" data-title="1장 → 2장 ④ 코드">
+  <span class="kicker">1장 → 2장 &nbsp;④ 코드</span>
+  <h2>루프 안에 <code class='inline'>state</code>가 들어온다</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">1장</span>밴디트 문제</div><pre data-code="bandit_loop" data-mark="chg:5:1 chg:6:2"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">2장</span>마르코프 결정 과정</div><pre data-code="mdp_loop" data-mark="add:5 add:8 chg:9:1 chg:10:2 add:17:3"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>행동을 고를 때 <b>상태를 본다</b>. 밴디트의 <code>get_action()</code>에는 인수가 없다.</div>
+    <div><b class="nb">2</b>환경이 보상뿐 아니라 <b>다음 상태</b>와 <b>끝났는지</b>도 알려 준다.</div>
+    <div><b class="nb">3</b>한 줄이 MDP의 핵심이다. 행동의 결과가 다음 판단의 출발점이 된다.</div>
+  </div>
+  <p class="cnote1">2장에는 책의 코드가 없다. MDP의 사이클이 처음 코드로 나오는 5장의 루프를 미리 가져왔다.</p>
+</section>
+
+<section class="slide" data-t="1" data-title="1장 → 2장 ⑤ 흐름도">
+  <span class="kicker">1장 → 2장 &nbsp;⑤ 흐름도</span>
+  <h2>행동의 결과가 다음 판단의 입력이 된다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">1장</span>밴디트의 루프</div><div class="fcbox"><div data-flow="bandit" data-mark="" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">2장</span>MDP의 사이클</div><div class="fcbox"><div data-flow="mdp" data-mark="a:add b:chg c:chg e:add" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>1장에 <b>상태</b>와 <b>미래</b>를 더하면 2장이다.</span><a href="ch02_mdp.html">2장 열기 →</a></div>
+</section>
+
+<!-- ===================== 2장 → 3장 ===================== -->
+<section class="slide" data-t="2" data-anchor="t2" data-title="2장 → 3장 ① 지금 여기">
+  <span class="kicker">2장 → 3장 &nbsp;① 지금 여기</span>
+  <h2>끝없이 퍼지는 미래를 어떻게 다 더할까?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>2장까지 할 수 있게 된 것</h3><ul><li>문제를 $p$, $r$, <span class="nw">$\pi$로</span> 쓸 수 있다</li><li>정책의 좋고 나쁨을 <span class="nw">$v_\pi(s) = \mathbb{E}_\pi[G_t|S_t=s]$로</span> 비교한다</li><li>두 칸 그리드에서 결정적 정책 4개를 손으로 비교했다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>정책이 확률적이면 백업 다이어그램의 가지가 걸음마다 늘어난다</li><li>끝이 없는 지속적 과제라면 더하기가 끝나지 않는다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq"><span class="nw">$v_\pi(s)$를</span> 구하려면 미래를 끝까지 펼쳐야 할까?</div>
+      <button class="opt">① 그렇다. 충분히 깊이 펼치면 된다</button>
+      <button class="opt">② 확률이 가장 높은 길 하나만 펼치면 된다</button>
+      <button class="opt" data-ok>③ 한 걸음만 펼치고, 나머지는 다음 상태의 가치로 바꿔 쓴다</button>
+      <div class="ans frag">다음 상태 <span class="nw">$s'$부터</span> 받을 수익의 평균은 이미 이름이 있다. 바로 <b>$v_\pi(s')$</b>다. 그래서 한 걸음이면 충분하다.</div>
+    </div>
+  </div>
+  <aside class="notes">1번을 고른 사람에게는 ‘충분히 깊이’가 얼마인지 물어보세요. 코드 슬라이드에서 가지 65,536개로도 부족한 것을 보게 됩니다.</aside>
+</section>
+
+<section class="slide" data-t="2" data-title="2장 → 3장 ② 개념">
+  <span class="kicker">2장 → 3장 &nbsp;② 개념</span>
+  <h2>정의는 그대로, 구하는 방법이 바뀐다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">2장</span>마르코프 결정 과정</th><th><span class="chapchip b">3장</span>벨만 방정식</th><th style="width:96px">변화</th></tr>
+    <tr class="same"><td>문제 설정</td><td>$p,\ r,\ \pi,\ \gamma$</td><td>$p,\ r,\ \pi,\ \gamma$</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="same"><td>가치의 정의</td><td>$v_\pi(s) = \mathbb{E}_\pi[G_t|S_t=s]$</td><td>같다</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="chg"><td>가치를 구하는 법</td><td>미래를 끝까지 펼쳐 더한다</td><td>한 걸음의 보상 + 다음 상태의 가치</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>계산할 양</td><td>가지가 걸음마다 늘어난다</td><td>상태 수만큼의 방정식</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="add"><td>행동의 가치</td><td>없음</td><td>$q_\pi(s,a)$ (1장의 <span class="nw">$q(a)$가</span> 상태를 얻어 돌아온다)</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="chg"><td>최적 정책 찾기</td><td>정책을 모두 나열해 비교</td><td>벨만 최적 방정식의 $\max$</td><td><span class="tag4 chg">변경</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="2" data-title="2장 → 3장 ③ 수식">
+  <span class="kicker">2장 → 3장 &nbsp;③ 수식</span>
+  <h2>끝없는 합을 한 걸음으로 접는다</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">2장</span>$\displaystyle v_\pi(s) = \mathbb{E}_\pi\big[\,R_t + \textcolor{#B83A2B}{\gamma R_{t+1} + \gamma^2 R_{t+2} + \gamma^3 R_{t+3} + \cdots} \mid S_t = s\,\big]$</div>
+    <div class="eq after frag"><span class="tag tb">3장</span>$\displaystyle v_\pi(s) = \underbrace{\textcolor{#2F7D57}{\sum_{a,\,s'} \pi(a \mid s)\,p(s' \mid s,a)}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{3}}}$}}\,\Big\{\, \underbrace{r(s,a,s')}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}} + \gamma\,\underbrace{\textcolor{#2F7D57}{v_\pi(s')}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}} \,\Big\}$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>첫 보상만 떼어 낸다</h4>$G_t = R_t + \gamma\,G_{t+1}$. 나머지를 <span class="nw">$\gamma$로</span> 묶으면 그 안이 다시 ‘수익’이다.</div>
+    <div class="inc"><h4><b>2</b>$G_{t+1}$ → $v_\pi(s')$</h4>마르코프 성질 덕분에 $s'$ 이후는 과거와 무관하다. 그 평균이 바로 <span class="nw">$v_\pi(s')$다.</span></div>
+    <div class="inc"><h4><b>3</b>$\mathbb{E}_\pi$ → $\sum \pi\,p$</h4>기댓값을 한 걸음에서 일어날 수 있는 모든 경우의 가중 평균으로 풀어 쓴다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span>오른쪽의 $v_\pi(s')$ 자리에 같은 식을 계속 대입하면 $R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$, 2장의 끝없는 합이 되살아난다.</div>
+  <aside class="notes">세 단계를 하나씩 말로 풀어 주세요. ②에서 마르코프 성질이 쓰인다는 점이 이 장의 핵심입니다.</aside>
+</section>
+
+<section class="slide" data-t="2" data-title="2장 → 3장 ④ 코드">
+  <span class="kicker">2장 → 3장 &nbsp;④ 코드</span>
+  <h2>가지 65,536개 대신 방정식 2개</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">2장</span>마르코프 결정 과정</div><pre data-code="tree" data-mark="del:4:1 del:6-8:2 del:15:3"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">3장</span>벨만 방정식</div><pre data-code="solve" data-mark="add:3-4:1 add:5-6:2 add:8:3"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>16걸음을 펼치면 <span class="nw">$2^{16}$가지.</span> 식에서는 전이를 담은 <b>2×2 행렬</b> 하나로 끝난다.</div>
+    <div><b class="nb">2</b>여러 걸음의 보상을 더하는 대신, <b>한 걸음</b>의 평균 보상만 적는다.</div>
+    <div><b class="nb">3</b>16걸음을 펼쳐도 −1.787에 그치지만, 방정식은 정확히 <b>−2.25</b>를 준다.</div>
+  </div>
+  <p class="cnote1">두 칸 그리드 월드, 무작위 정책, γ = 0.9. 책에는 2·3장의 코드가 없어, 비교용으로 만들어 실행한 보충 코드다.</p>
+</section>
+
+<section class="slide" data-t="2" data-title="2장 → 3장 ⑤ 흐름도">
+  <span class="kicker">2장 → 3장 &nbsp;⑤ 흐름도</span>
+  <h2>펼치기를 한 걸음에서 멈춘다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">2장</span>정의대로 계산하기</div><div class="fcbox"><div data-flow="tree" data-mark="b:del c:del d:del e:del" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">3장</span>벨만 방정식으로 계산하기</div><div class="fcbox"><div data-flow="bellman" data-mark="a:add b:chg c:add d:add e:chg" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>2장의 정의를 <b>한 걸음짜리 식</b>으로 접으면 3장이다.</span><a href="ch03_bellman.html">3장 열기 →</a></div>
+</section>
+
+<!-- ===================== 3장 → 4장 ===================== -->
+<section class="slide" data-t="3" data-anchor="t3" data-title="3장 → 4장 ① 지금 여기">
+  <span class="kicker">3장 → 4장 &nbsp;① 지금 여기</span>
+  <h2>상태가 많아지면 연립방정식은 누가 풀까?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>3장까지 할 수 있게 된 것</h3><ul><li>끝없는 합을 상태 수만큼의 방정식으로 바꿨다</li><li>최적 방정식 $v_*$, <span class="nw">$q_*$를</span> 세웠다</li><li>최적 가치를 알면 탐욕적으로 행동하는 것이 최적임을 안다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>상태가 <span class="nw">$n$개면</span> 미지수도 <span class="nw">$n$개.</span> 푸는 데 드는 계산은 대략 <span class="nw">$n^3$으로</span> 늘어난다</li><li>최적 방정식에는 <span class="nw">$\max$가</span> 있어 연립일차방정식처럼 풀 수 없다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">식의 왼쪽과 오른쪽에 모두 <span class="nw">$v_\pi$가</span> 있다. 연립방정식을 풀지 않고 <span class="nw">$v_\pi$를</span> 구하려면?</div>
+      <button class="opt" data-ok>① 아무 값에서 시작해, 오른쪽을 계산한 값으로 왼쪽을 고치기를 반복한다</button>
+      <button class="opt">② 상태 몇 개를 지워 미지수를 줄인다</button>
+      <button class="opt">③ <span class="nw">$\gamma$를</span> 1로 바꾼다</button>
+      <div class="ans frag">등호를 <b>대입</b>으로 읽는다. 처음 값은 엉터리여도, 한 번 훑을 때마다 가장 큰 오차가 <span class="nw">$\gamma$배</span> 이하로 줄어 참값에 다가간다.</div>
+    </div>
+  </div>
+  <aside class="notes">‘추정치로 추정치를 고친다’는 부트스트래핑이 처음 나오는 순간입니다. 왜 엉터리 값에서 시작해도 되는지 질문해 보세요.</aside>
+</section>
+
+<section class="slide" data-t="3" data-title="3장 → 4장 ② 개념">
+  <span class="kicker">3장 → 4장 &nbsp;② 개념</span>
+  <h2>만족해야 할 조건이 고치는 규칙으로 바뀐다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">3장</span>벨만 방정식</th><th><span class="chapchip b">4장</span>동적 프로그래밍</th><th style="width:96px">변화</th></tr>
+    <tr class="same"><td>환경 모델 $p, r$</td><td>필요</td><td>필요</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="chg"><td>벨만 방정식</td><td>만족해야 할 조건 (=)</td><td>값을 고치는 규칙 (←)</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>가치 함수</td><td>참값 $v_\pi(s)$</td><td>추정치 $V_k(s)$, 0에서 시작</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>푸는 방법</td><td>연립방정식을 한 번에</td><td>반복 갱신 (부트스트래핑)</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>문제의 크기</td><td>두 칸 그리드</td><td>3×4 그리드 월드</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>최적 정책 구하기</td><td>경우를 나눠 손으로 푼다</td><td>정책 반복법, 가치 반복법</td><td><span class="tag4 chg">변경</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="3" data-title="3장 → 4장 ③ 수식">
+  <span class="kicker">3장 → 4장 &nbsp;③ 수식</span>
+  <h2>등호(=)가 화살표(←)가 된다</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">3장</span>$\displaystyle \textcolor{#B83A2B}{v_\pi}(s) = \sum_{a,\,s'} \pi(a \mid s)\,p(s' \mid s,a)\,\Big\{ r(s,a,s') + \gamma\,\textcolor{#B83A2B}{v_\pi}(s') \Big\}$</div>
+    <div class="eq after frag"><span class="tag tb">4장</span>$\displaystyle \underbrace{\textcolor{#2F7D57}{V_{k+1}}(s)}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}} = \sum_{a,\,s'} \pi(a \mid s)\,p(s' \mid s,a)\,\Big\{ r(s,a,s') + \gamma\,\underbrace{\textcolor{#2F7D57}{V_k}(s')}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}} \Big\}$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>$v_\pi(s')$ → $V_k(s')$</h4>모르는 참값 대신 지금 가진 추정치를 넣는다.</div>
+    <div class="inc"><h4><b>2</b>$v_\pi(s)$ → $V_{k+1}(s)$</h4>계산 결과를 새 추정치로 삼고 다시 넣는다. <span class="nw">$k$가</span> 커질수록 <span class="nw">$v_\pi$에</span> 가까워진다.</div>
+    <div class="inc"><h4><b>3</b>한 걸음 더: 평균 → $\max$</h4><span class="nw">$\sum_a \pi(a|s)$를</span> <span class="nw">$\max_a$로</span> 바꾸면 평가와 개선을 한 번에 하는 <b>가치 반복법</b>이 된다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span>더 고칠 것이 없어 <span class="nw">$V_{k+1} = V_k$가</span> 되면, 남는 식은 3장의 벨만 방정식 그대로다.</div>
+  <aside class="notes">③은 위의 식에 없는 변화입니다. 같은 자리에 max를 넣은 가치 반복법의 갱신식을 칠판에 함께 적어 주세요.</aside>
+</section>
+
+<section class="slide" data-t="3" data-title="3장 → 4장 ④ 코드">
+  <span class="kicker">3장 → 4장 &nbsp;④ 코드</span>
+  <h2><code class='inline'>solve</code> 한 줄이 <code class='inline'>while</code> 루프가 된다</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">3장</span>벨만 방정식</div><pre data-code="solve" data-mark="chg:3-6:2 del:8:1"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">4장</span>동적 프로그래밍</div><pre data-code="dp" data-mark="add:1:1 add:4 chg:5-8:2 add:10-12 add:14-15:3"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>한 번에 푸는 대신 <b>0에서 시작</b>해 조금씩 고친다.</div>
+    <div><b class="nb">2</b>행렬에 담았던 식을 풀어 썼다. 달라진 것은 오른쪽의 <code>V</code>가 <b>추정치</b>라는 점이다.</div>
+    <div><b class="nb">3</b>가장 크게 변한 양이 0.0001보다 작으면 멈춘다. <b>76번</b> 만에 −2.249와 −2.749에 도착한다.</div>
+  </div>
+  <p class="cnote1">왼쪽은 보충 코드, 오른쪽은 책의 코드다. 덮어쓰기 방식(dp_inplace.py)은 60번이면 된다.</p>
+</section>
+
+<section class="slide" data-t="3" data-title="3장 → 4장 ⑤ 흐름도">
+  <span class="kicker">3장 → 4장 &nbsp;⑤ 흐름도</span>
+  <h2>한 번에 푸는 대신, 고치고 또 고친다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">3장</span>연립방정식</div><div class="fcbox"><div data-flow="bellman" data-mark="c:del d:del" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">4장</span>반복적 정책 평가</div><div class="fcbox"><div data-flow="dp" data-mark="a:add b:chg c:add d:add e:chg" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>3장의 벨만 방정식을 <b>반복 갱신</b>으로 돌리면 4장이다.</span><a href="ch04_dp.html">4장 열기 →</a></div>
+</section>
+
+<!-- ===================== 4장 → 5장 ===================== -->
+<section class="slide" data-t="4" data-anchor="t4" data-title="4장 → 5장 ① 지금 여기">
+  <span class="kicker">4장 → 5장 &nbsp;① 지금 여기</span>
+  <h2>환경의 속을 모른다면?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>4장까지 할 수 있게 된 것</h3><ul><li>3×4 그리드 월드의 최적 정책을 정책 반복법과 가치 반복법으로 구했다</li><li>에이전트를 실제로 움직이지 않고 계산만으로 풀었다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>모든 <span class="nw">$(s,a)$에</span> 대해 다음 상태와 보상을 <b>미리 알아야</b> 한다. 현실에서는 대부분 모른다</li><li>매번 모든 상태를 훑어야 한다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">전이 확률 <span class="nw">$p(s'|s,a)$를</span> 모를 때, 수익의 기댓값 <span class="nw">$v_\pi(s)$를</span> 어떻게 구할까?</div>
+      <button class="opt" data-ok>① 직접 해 보고, 얻은 수익을 평균 낸다</button>
+      <button class="opt">② 모든 전이가 같은 확률이라고 가정한다</button>
+      <button class="opt">③ 알 방법이 없다</button>
+      <div class="ans frag">1장에서 승률을 모르는 슬롯머신을 평가할 때 쓴 방법 그대로다. <b>샘플의 평균</b>은 기댓값에 다가간다.</div>
+    </div>
+  </div>
+  <aside class="notes">1장의 표본 평균이 되돌아오는 장면입니다. 학생들이 스스로 1장을 떠올리면 성공입니다.</aside>
+</section>
+
+<section class="slide" data-t="4" data-title="4장 → 5장 ② 개념">
+  <span class="kicker">4장 → 5장 &nbsp;② 개념</span>
+  <h2>모델을 내려놓고 경험을 집어 든다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">4장</span>동적 프로그래밍</th><th><span class="chapchip b">5장</span>몬테카를로법</th><th style="width:96px">변화</th></tr>
+    <tr class="del"><td>환경 모델</td><td>필요</td><td>필요 없음. 샘플만 있으면 된다</td><td><span class="tag4 del">제거</span></td></tr>
+    <tr class="chg"><td>목표값의 재료</td><td>다음 상태의 추정치 $V(s')$</td><td>실제로 받은 수익 $G$</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="del"><td>부트스트래핑</td><td>한다</td><td>하지 않는다</td><td><span class="tag4 del">제거</span></td></tr>
+    <tr class="chg"><td>갱신 시점</td><td>모든 상태를 훑을 때마다</td><td>에피소드가 끝난 뒤</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>갱신되는 상태</td><td>모든 상태</td><td>지나간 상태만</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>정책 개선에 쓰는 값</td><td>$V(s)$ + 모델</td><td>$Q(s,a)$ (모델이 없으므로)</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="add"><td>탐색</td><td>필요 없음</td><td>$\varepsilon$-탐욕 (1장에서 돌아온다)</td><td><span class="tag4 add">추가</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="4" data-title="4장 → 5장 ③ 수식">
+  <span class="kicker">4장 → 5장 &nbsp;③ 수식</span>
+  <h2>기댓값이 표본 평균이 된다</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">4장</span>$\displaystyle V(s) \leftarrow \textcolor{#B83A2B}{\sum_{a,\,s'} \pi(a \mid s)\,p(s' \mid s,a)}\,\Big\{ \textcolor{#B83A2B}{r(s,a,s') + \gamma V(s')} \Big\}$</div>
+    <div class="eq after frag"><span class="tag tb">5장</span>$\displaystyle V(S_t) \leftarrow V(S_t) + \underbrace{\textcolor{#2F7D57}{\frac{1}{n}}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{3}}}$}}\,\Big\{\, \underbrace{\textcolor{#2F7D57}{G_t}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}\,\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}} - V(S_t) \,\Big\}$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>$\sum \pi\,p$ → 샘플</h4>모든 경우를 확률로 평균 내는 대신, 실제로 겪은 일을 하나씩 평균에 더한다.</div>
+    <div class="inc"><h4><b>2</b>$r + \gamma V(s')$ → $G_t$</h4>추정치에 기대지 않고, 끝까지 가서 받은 진짜 수익을 쓴다.</div>
+    <div class="inc"><h4><b>3</b>덮어쓰기 → <span class="nw">$1/n$만큼</span> 이동</h4>샘플 하나에는 우연이 섞여 있으니 조금만 옮긴다. 정책이 변하는 제어에서는 고정값 <span class="nw">$\alpha$를</span> 쓴다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span>상태를 지우고 <span class="nw">$G_t$를</span> 보상 <span class="nw">$R_n$으로</span> 바꾸면 $Q_n = Q_{n-1} + \frac{1}{n}(R_n - Q_{n-1})$. 1장의 표본 평균 식이다.</div>
+  <aside class="notes">이번에는 앞 장(4장)이 아니라 1장으로 되돌아갑니다. 책의 구조가 나선형이라는 점을 짚어 주세요.</aside>
+</section>
+
+<section class="slide" data-t="4" data-title="4장 → 5장 ④ 코드">
+  <span class="kicker">4장 → 5장 &nbsp;④ 코드</span>
+  <h2>모델에 묻던 코드가, 겪은 일을 적는 코드로</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">4장</span>동적 프로그래밍</div><pre data-code="policy_eval" data-mark="del:2:1 del:10 del:11-12:2 del:13:3"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">5장</span>몬테카를로법</div><pre data-code="mc_eval" data-mark="add:3 add:4-5:1 add:6:3 add:7 chg:8 add:13:2 add:15 add:17"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>모든 상태를 훑는 대신, <b>지나온 길</b>을 뒤에서부터 되짚는다.</div>
+    <div><b class="nb">2</b><code>env.next_state()</code>에 물어보는 대신 <code>env.step()</code>으로 <b>직접 움직인다</b>.</div>
+    <div><b class="nb">3</b>추정치 <code>V[next_state]</code>가 사라지고 실제 수익 <code>G</code>가 들어온다.</div>
+  </div>
+</section>
+
+<section class="slide" data-t="4" data-title="4장 → 5장 ⑤ 흐름도">
+  <span class="kicker">4장 → 5장 &nbsp;⑤ 흐름도</span>
+  <h2>계산하던 자리에 ‘해 보기’가 들어온다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">4장</span>반복적 정책 평가 (DP)</div><div class="fcbox"><div data-flow="dp_model" data-mark="a:del b:del c:del d:del" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">5장</span>몬테카를로 정책 평가</div><div class="fcbox"><div data-flow="mc" data-mark="s:add a:add b:add c:add d:add e:chg" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>4장에서 <b>모델</b>을 빼고 <b>경험의 평균</b>을 넣으면 5장이다.</span><a href="ch05_mc.html">5장 열기 →</a></div>
+</section>
+
+<!-- ===================== 5장 → 6장 ===================== -->
+<section class="slide" data-t="5" data-anchor="t5" data-title="5장 → 6장 ① 지금 여기">
+  <span class="kicker">5장 → 6장 &nbsp;① 지금 여기</span>
+  <h2>끝날 때까지 기다려야만 배울 수 있을까?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>5장까지 할 수 있게 된 것</h3><ul><li>환경 모델 없이 경험만으로 가치를 추정한다</li><li>$\varepsilon$-탐욕과 고정값 <span class="nw">$\alpha$로</span> 정책을 개선한다</li><li>중요도 샘플링으로 다른 정책의 경험도 쓴다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>에피소드가 끝나야 <span class="nw">$G_t$가</span> 정해진다. 끝이 없는 과제에는 쓸 수 없다</li><li><span class="nw">$G_t$에는</span> 에피소드 전체의 우연이 쌓여 값이 크게 흔들린다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">한 걸음만 가 본 지금, <span class="nw">$G_t$는</span> 아직 모른다. 대신 무엇을 쓸 수 있을까?</div>
+      <button class="opt">① 방금 받은 보상 <span class="nw">$R_t$만</span> 쓴다</button>
+      <button class="opt" data-ok>② <span class="nw">$R_t$에</span> 다음 상태의 추정치를 더한 $R_t + \gamma V(S_{t+1})$</button>
+      <button class="opt">③ 지난 에피소드의 수익을 다시 쓴다</button>
+      <div class="ans frag">4장의 <b>부트스트래핑</b>이 돌아온다. 남은 미래는 다음 상태의 추정치 <span class="nw">$V(S_{t+1})$에</span> 맡긴다. 이 값을 <b>TD 목표</b>라고 부른다.</div>
+    </div>
+  </div>
+  <aside class="notes">1번을 고르면 미래를 무시하는 셈(γ=0)이라는 점을 짚어 주세요. 2장에서 왜 미래가 필요했는지와 연결됩니다.</aside>
+</section>
+
+<section class="slide" data-t="5" data-title="5장 → 6장 ② 개념">
+  <span class="kicker">5장 → 6장 &nbsp;② 개념</span>
+  <h2>기다리지 않는 대신, 추정치에 기댄다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">5장</span>몬테카를로법</th><th><span class="chapchip b">6장</span>TD법</th><th style="width:96px">변화</th></tr>
+    <tr class="same"><td>환경 모델</td><td>필요 없음</td><td>필요 없음</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="chg"><td>목표값</td><td>실제 수익 $G_t$</td><td>$R_t + \gamma V(S_{t+1})$</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="add"><td>부트스트래핑</td><td>하지 않는다</td><td>한다 (4장에서 돌아온다)</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="chg"><td>갱신 시점</td><td>에피소드가 끝난 뒤</td><td>한 걸음마다</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="del"><td>에피소드 전체 기억</td><td>필요</td><td>필요 없음</td><td><span class="tag4 del">제거</span></td></tr>
+    <tr class="add"><td>끝이 없는 과제</td><td>쓸 수 없다</td><td>쓸 수 있다</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="chg"><td>편향과 분산</td><td>편향 없음, 분산 큼</td><td>편향 있음, 분산 작음</td><td><span class="tag4 chg">변경</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="5" data-title="5장 → 6장 ③ 수식">
+  <span class="kicker">5장 → 6장 &nbsp;③ 수식</span>
+  <h2><span class="nw">$G$가</span> <span class="nw">$R + \gamma V$로</span> 바뀐다</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">5장</span>$\displaystyle V(S_t) \leftarrow V(S_t) + \alpha\,\Big\{\, \textcolor{#B83A2B}{G_t} - V(S_t) \,\Big\}$</div>
+    <div class="eq after frag"><span class="tag tb">6장</span>$\displaystyle V(S_t) \leftarrow V(S_t) + \alpha\,\Big\{\, \underbrace{\textcolor{#2F7D57}{R_t + \gamma V(S_{t+1})}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}\;\text{TD 목표}} - V(S_t) \,\Big\}$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>$G_t$ → TD 목표</h4>나머지 모양은 같다. 목표 자리에 들어가는 값만 바뀐다.</div>
+    <div class="inc"><h4><b>2</b>V를 Q로: SARSA</h4>목표를 <span class="nw">$R_t + \gamma Q(S_{t+1}, A_{t+1})$로.</span> 실제로 할 다음 행동의 값을 쓴다.</div>
+    <div class="inc"><h4><b>3</b>평균을 max로: Q 러닝</h4>목표를 <span class="nw">$R_t + \gamma \max_a Q(S_{t+1}, a)$로.</span> 3장의 벨만 <b>최적</b> 방정식이 밑바탕이다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span><span class="nw">$G_t = R_t + \gamma\,G_{t+1}$이다.</span> TD의 추정치 $V(S_{t+1})$ 자리에 진짜 <span class="nw">$G_{t+1}$을</span> 넣으면 5장의 몬테카를로법이 된다.</div>
+  <aside class="notes">②와 ③은 6장 안에서 이어지는 변화입니다. Q 러닝의 max는 7장과 8장까지 그대로 따라갑니다.</aside>
+</section>
+
+<section class="slide" data-t="5" data-title="5장 → 6장 ④ 코드">
+  <span class="kicker">5장 → 6장 &nbsp;④ 코드</span>
+  <h2>메모리가 사라지고, 매 걸음 갱신한다</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">5장</span>몬테카를로법</div><pre data-code="mc_eval" data-mark="del:3 del:4-5:1 del:6-7 chg:8 del:15 del:17:2"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">6장</span>TD법</div><pre data-code="td_eval" data-mark="add:3-4:1 chg:5 add:12:2"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>지나온 길을 되짚어 <code>G</code>를 구하던 반복문이 사라지고, <b>목표값 계산 두 줄</b>이 들어온다.</div>
+    <div><b class="nb">2</b><code>eval()</code>의 위치를 보자. <code>if done:</code> 안에 있던 호출이 <b>밖으로</b> 나왔다.</div>
+    <div><b class="nb">3</b>표시가 없는 줄은 그대로다. 환경과 주고받는 방식은 같고, <b>배우는 방식</b>만 바뀌었다.</div>
+  </div>
+</section>
+
+<section class="slide" data-t="5" data-title="5장 → 6장 ⑤ 흐름도">
+  <span class="kicker">5장 → 6장 &nbsp;⑤ 흐름도</span>
+  <h2>갱신이 루프 안으로 들어온다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">5장</span>몬테카를로 정책 평가</div><div class="fcbox"><div data-flow="mc" data-mark="c:del e:del" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">6장</span>TD 정책 평가</div><div class="fcbox"><div data-flow="td" data-mark="c:add" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>5장의 $G_t$ 자리에 <b>한 걸음 뒤의 추정치</b>를 넣으면 6장이다.</span><a href="ch06_td.html">6장 열기 →</a></div>
+</section>
+
+<!-- ===================== 6장 → 7장 ===================== -->
+<section class="slide" data-t="6" data-anchor="t6" data-title="6장 → 7장 ① 지금 여기">
+  <span class="kicker">6장 → 7장 &nbsp;① 지금 여기</span>
+  <h2>표에 담을 수 없을 만큼 상태가 많다면?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>6장까지 할 수 있게 된 것</h3><ul><li>모델 없이, 한 걸음마다, 최적의 Q를 배운다 (Q 러닝)</li><li>행동은 $\varepsilon$-탐욕으로 하면서 탐욕 정책을 배운다 <span class="nw">(오프-정책)</span></li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>Q를 딕셔너리에 <span class="nw">$(s,a)$마다</span> <b>한 칸씩</b> 적는다. 바둑판이나 게임 화면은 칸이 모자란다</li><li>가 보지 않은 칸은 아무것도 배우지 못한다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">표를 신경망 <span class="nw">$Q_\theta$로</span> 바꿔도 <b>변하지 않는</b> 것은?</div>
+      <button class="opt">① Q를 저장하는 방식</button>
+      <button class="opt" data-ok>② 목표값의 모양 $R + \gamma \max_a Q(S', a)$</button>
+      <button class="opt">③ 값을 고치는 방법</button>
+      <div class="ans frag">목표는 그대로다. 바뀌는 것은 그릇(표 → 신경망)과 고치는 방법(한 칸 수정 → <b>손실을 줄이는 경사 하강</b>)이다.</div>
+    </div>
+  </div>
+  <aside class="notes">‘무엇이 바뀌나’가 아니라 ‘무엇이 그대로인가’를 묻는 질문입니다. 강화 학습 부분은 이미 다 배웠다는 안심을 주세요.</aside>
+</section>
+
+<section class="slide" data-t="6" data-title="6장 → 7장 ② 개념">
+  <span class="kicker">6장 → 7장 &nbsp;② 개념</span>
+  <h2>목표는 그대로, 담는 그릇이 바뀐다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">6장</span>TD법</th><th><span class="chapchip b">7장</span>신경망과 Q 러닝</th><th style="width:96px">변화</th></tr>
+    <tr class="same"><td>환경</td><td>3×4 그리드 월드</td><td>3×4 그리드 월드</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="same"><td>목표값의 모양</td><td>$R + \gamma \max_a Q(S', a)$</td><td>$R + \gamma \max_a Q_\theta(S', a)$</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="chg"><td>Q를 담는 그릇</td><td>딕셔너리 <code>Q[s, a]</code></td><td>신경망 $Q_\theta(s)$: 모든 행동의 값을 한 번에 출력</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>상태의 모양</td><td>좌표 $(y, x)$</td><td>원-핫 벡터 (12차원)</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>고치는 대상</td><td>표의 한 칸</td><td>매개변수 $\theta$ 전체</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>고치는 방법</td><td>오차의 <span class="nw">$\alpha$배만큼</span> 더한다</td><td>손실 → 역전파 → 옵티마이저</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="add"><td>상태끼리의 영향</td><td>없음</td><td><span class="nw">$\theta$를</span> 함께 쓰므로 서로 영향을 준다</td><td><span class="tag4 add">추가</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="6" data-title="6장 → 7장 ③ 수식">
+  <span class="kicker">6장 → 7장 &nbsp;③ 수식</span>
+  <h2>칸 하나 고치기가 손실 줄이기로 바뀐다</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">6장</span>$\displaystyle \textcolor{#B83A2B}{Q(S,A) \leftarrow Q(S,A) + \alpha}\,\Big\{ R + \gamma \max_a Q(S',a) - Q(S,A) \Big\}$</div>
+    <div class="eq after frag"><span class="tag tb">7장</span>$\displaystyle \underbrace{\textcolor{#2F7D57}{L(\theta)}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}} = \Big( R + \gamma \max_a \underbrace{\textcolor{#2F7D57}{Q_\theta}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}}(S',a) - \textcolor{#2F7D57}{Q_\theta}(S,A) \Big)^{\!\textcolor{#2F7D57}{2}}, \qquad \underbrace{\textcolor{#2F7D57}{\theta \leftarrow \theta - \eta\,\nabla_\theta L(\theta)}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{3}}}$}}$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>$Q$ → $Q_\theta$</h4>값을 적어 두지 않는다. 물어볼 때마다 신경망이 계산한다.</div>
+    <div class="inc"><h4><b>2</b>괄호 안의 오차 → 제곱</h4>TD 오차를 제곱해 손실로 삼는다. 강화 학습이 회귀 문제가 된다.</div>
+    <div class="inc"><h4><b>3</b>직접 더하기 → 경사 하강</h4>목표는 정답으로 취급해 미분하지 않는다. 코드의 <code>unchain()</code>이 그 역할이다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span>표의 한 칸을 매개변수 하나로 보면 기울기는 <span class="nw">$-2(T - Q)$다</span> (<span class="nw">$T$는</span> 목표). 그러면 $Q \leftarrow Q + 2\eta\,(T - Q)$, 곧 <span class="nw">$\alpha = 2\eta$인</span> 6장의 Q 러닝이다.</div>
+  <aside class="notes">되돌려 보기를 꼭 함께 계산해 보세요. 표 형식 Q 러닝이 신경망 버전의 특별한 경우라는 것이 한 줄로 나옵니다.</aside>
+</section>
+
+<section class="slide" data-t="6" data-title="6장 → 7장 ④ 코드">
+  <span class="kicker">6장 → 7장 &nbsp;④ 코드</span>
+  <h2>딕셔너리 대입이 역전파가 된다</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">6장</span>TD법</div><pre data-code="q_simple" data-mark="chg:1:1 chg:7-9 del:13-14:3"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">7장</span>신경망과 Q 러닝</div><pre data-code="q_nn" data-mark="chg:1:1 chg:7-8 add:9:2 add:12-14 add:16-18:3"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>Q를 담는 그릇이 <code>defaultdict</code>에서 <code>QNet()</code>으로 바뀐다.</div>
+    <div><b class="nb">2</b><code>unchain()</code>은 목표를 <b>상수로 고정</b>한다. 표에는 없던 일이다.</div>
+    <div><b class="nb">3</b>한 줄짜리 대입이 <b>기울기 초기화 → 역전파 → 갱신</b> 세 줄로 바뀐다.</div>
+  </div>
+</section>
+
+<section class="slide" data-t="6" data-title="6장 → 7장 ⑤ 흐름도">
+  <span class="kicker">6장 → 7장 &nbsp;⑤ 흐름도</span>
+  <h2>‘표의 한 칸’이 ‘신경망의 매개변수’로</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">6장</span>표를 쓰는 Q 러닝</div><div class="fcbox"><div data-flow="q_table" data-mark="a:chg b:chg u:del" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">7장</span>신경망을 쓰는 Q 러닝</div><div class="fcbox"><div data-flow="q_nn" data-mark="a:chg b:chg t:same u:add" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>6장의 <b>표</b>를 <b>신경망</b>으로 바꾸면 7장이다.</span><a href="ch07_nn.html">7장 열기 →</a></div>
+</section>
+
+<!-- ===================== 7장 → 8장 ===================== -->
+<section class="slide" data-t="7" data-anchor="t7" data-title="7장 → 8장 ① 지금 여기">
+  <span class="kicker">7장 → 8장 &nbsp;① 지금 여기</span>
+  <h2>신경망의 학습이 자꾸 흔들리는 까닭은?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>7장까지 할 수 있게 된 것</h3><ul><li>표 없이 신경망으로 Q를 배운다</li><li>신경망 Q 러닝으로 그리드 월드를 풀었다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>연달아 얻은 비슷비슷한 경험으로만 배워 한쪽으로 쏠린다</li><li>정답 역할을 하는 목표를 <b>학습 중인 신경망</b>이 만든다. 고칠 때마다 정답도 움직인다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">목표 <span class="nw">$R + \gamma \max_a Q_\theta(S',a)$가</span> 흔들리지 않게 하려면?</div>
+      <button class="opt">① 학습률을 0으로 둔다</button>
+      <button class="opt">② 목표에서 <span class="nw">$\gamma$를</span> 뺀다</button>
+      <button class="opt" data-ok>③ 목표를 계산할 신경망을 따로 복사해 두고, 가끔만 새로 맞춘다</button>
+      <div class="ans frag">복사본 <span class="nw">$Q_{\theta^-}$가</span> 목표를 만드는 동안은 정답이 고정된다. 이것이 <b>목표 신경망</b>이다. 쏠림은 <b>경험 재생</b>으로 푼다.</div>
+    </div>
+  </div>
+  <aside class="notes">움직이는 과녁을 쏘는 비유가 잘 통합니다. 과녁을 잠시 멈춰 세우는 것이 목표 신경망입니다.</aside>
+</section>
+
+<section class="slide" data-t="7" data-title="7장 → 8장 ② 개념">
+  <span class="kicker">7장 → 8장 &nbsp;② 개념</span>
+  <h2>식은 거의 그대로, 데이터와 목표를 안정시킨다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">7장</span>신경망과 Q 러닝</th><th><span class="chapchip b">8장</span>DQN</th><th style="width:96px">변화</th></tr>
+    <tr class="same"><td>목표값의 모양</td><td>$R + \gamma \max_a Q$</td><td>$R + \gamma \max_a Q$</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="chg"><td>목표를 만드는 신경망</td><td>학습 중인 $Q_\theta$</td><td>복사본 $Q_{\theta^-}$ (20 에피소드마다 동기화)</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>한 번에 배우는 데이터</td><td>방금 얻은 경험 1개</td><td>버퍼에서 무작위로 고른 32개</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="add"><td>지난 경험</td><td>한 번 쓰고 버린다</td><td>최근 10,000개를 두고 다시 쓴다</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="chg"><td>환경</td><td>그리드 월드 (칸 12개)</td><td>카트 폴 (연속값 4개)</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>신경망과 옵티마이저</td><td>은닉층 100, SGD</td><td>은닉층 128 두 개, Adam</td><td><span class="tag4 chg">변경</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="7" data-title="7장 → 8장 ③ 수식">
+  <span class="kicker">7장 → 8장 &nbsp;③ 수식</span>
+  <h2><span class="nw">$\theta$가</span> <span class="nw">$\theta^-$로,</span> 경험 하나가 미니배치로</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">7장</span>$\displaystyle L(\theta) = \Big( R + \gamma \max_a Q_{\textcolor{#B83A2B}{\theta}}(S',a) - Q_\theta(S,A) \Big)^2$</div>
+    <div class="eq after frag"><span class="tag tb">8장</span>$\displaystyle L(\theta) = \underbrace{\textcolor{#2F7D57}{\frac{1}{|B|} \sum_{i \in B}}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}} \Big( R_i + \gamma \max_a \underbrace{Q_{\textcolor{#2F7D57}{\theta^-}}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}}(S'_i,a) - Q_\theta(S_i,A_i) \Big)^2, \qquad \underbrace{\textcolor{#2F7D57}{\theta^- \leftarrow \theta}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{3}}}$}\;\text{가끔}}$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>경험 1개 → 미니배치</h4>버퍼에서 무작위로 뽑으니 서로 닮지 않은 경험이 섞인다.</div>
+    <div class="inc"><h4><b>2</b>목표의 $\theta$ → $\theta^-$</h4>정답을 만드는 쪽만 복사본으로 바꾼다. 배우는 쪽은 그대로다.</div>
+    <div class="inc"><h4><b>3</b>가끔 동기화</h4>복사본이 너무 낡지 않도록 일정 주기마다 원본을 덮어쓴다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span>미니배치 크기를 1, 버퍼 크기도 1로 두고 매번 동기화하면(<span class="nw">$\theta^- = \theta$)</span> 7장의 신경망 Q 러닝과 같아진다.</div>
+  <aside class="notes">식에서 바뀐 곳은 두 군데뿐입니다. DQN이 어렵게 느껴지는 학생에게 이 점을 강조하세요.</aside>
+</section>
+
+<section class="slide" data-t="7" data-title="7장 → 8장 ④ 코드">
+  <span class="kicker">7장 → 8장 &nbsp;④ 코드</span>
+  <h2>버퍼와 복사본, 두 가지만 더한다</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">7장</span>신경망과 Q 러닝</div><pre data-code="q_nn" data-mark="chg:7:2 chg:11 chg:13"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">8장</span>DQN</div><pre data-code="dqn" data-mark="add:2-5:1 add:7-8 chg:10 chg:12:2 chg:15 add:19-20:3"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>바로 배우지 않고 먼저 <b>버퍼에 넣은 뒤</b>, 무작위로 꺼낸다.</div>
+    <div><b class="nb">2</b><code>qnet</code>이 <code>qnet_target</code>이 된다. 이 한 단어가 <b>목표 신경망</b>이다.</div>
+    <div><b class="nb">3</b>20 에피소드마다 원본을 통째로 복사한다.</div>
+  </div>
+</section>
+
+<section class="slide" data-t="7" data-title="7장 → 8장 ⑤ 흐름도">
+  <span class="kicker">7장 → 8장 &nbsp;⑤ 흐름도</span>
+  <h2>경험과 학습 사이에 버퍼가 끼어든다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">7장</span>신경망 Q 러닝</div><div class="fcbox"><div data-flow="q_nn2" data-mark="b:del t:chg u:chg" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">8장</span>DQN</div><div class="fcbox"><div data-flow="dqn" data-mark="s:add t:chg u:chg y:add" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>7장에 <b>경험 재생</b>과 <b>목표 신경망</b>을 더하면 8장이다.</span><a href="ch08_dqn.html">8장 열기 →</a></div>
+</section>
+
+<!-- ===================== 8장 → 9장 ===================== -->
+<section class="slide" data-t="8" data-anchor="t8" data-title="8장 → 9장 ① 지금 여기">
+  <span class="kicker">8장 → 9장 &nbsp;① 지금 여기</span>
+  <h2>가치를 거치지 않고 정책을 바로 배울 수는 없을까?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>8장까지 할 수 있게 된 것</h3><ul><li>연속적인 상태에서도 안정적으로 Q를 배운다</li><li><span class="nw">$\arg\max_a Q$로</span> 행동을 고른다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>행동이 ‘1.6도 회전’ 같은 연속값이면 <span class="nw">$\arg\max$를</span> 구하기 어렵다</li><li>우리가 원하는 것은 정책인데, 늘 가치를 거쳐 간접적으로 얻는다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">신경망이 Q값 대신 <b>행동 확률</b> <span class="nw">$\pi_\theta(a|s)$를</span> 바로 출력한다. 무엇을 기준으로 배워야 할까?</div>
+      <button class="opt">① TD 오차의 제곱이 작아지도록</button>
+      <button class="opt" data-ok>② 기대 수익 <span class="nw">$J(\theta)$가</span> 커지도록</button>
+      <button class="opt">③ 버퍼에 경험이 많이 쌓이도록</button>
+      <div class="ans frag">정책의 좋고 나쁨은 결국 <b>수익</b>이 말해 준다. 줄일 ‘오차’가 없으니, 수익을 키우는 <b>경사 상승</b>을 한다.</div>
+    </div>
+  </div>
+  <aside class="notes">이번 변화는 앞의 것들과 성격이 다릅니다. 확장이 아니라 갈림길이라고 미리 알려 주세요.</aside>
+</section>
+
+<section class="slide" data-t="8" data-title="8장 → 9장 ② 개념">
+  <span class="kicker">8장 → 9장 &nbsp;② 개념</span>
+  <h2>무엇을 배우는지가 바뀐다</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">8장</span>DQN</th><th><span class="chapchip b">9장</span>정책 경사법</th><th style="width:96px">변화</th></tr>
+    <tr class="same"><td>함수 근사</td><td>신경망</td><td>신경망</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="same"><td>환경</td><td>카트 폴</td><td>카트 폴</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="chg"><td>신경망의 출력</td><td>행동별 가치 $Q_\theta(s,a)$</td><td>행동 확률 $\pi_\theta(a|s)$ (소프트맥스)</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>행동 고르기</td><td>$\varepsilon$-탐욕</td><td>확률대로 뽑는다</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="chg"><td>배우는 기준</td><td>TD 오차의 제곱을 줄인다</td><td>기대 수익 <span class="nw">$J(\theta)$를</span> 키운다</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="del"><td>버퍼와 목표 신경망</td><td>있음</td><td>없음. 지금 정책의 경험만 쓴다 <span class="nw">(온-정책)</span></td><td><span class="tag4 del">제거</span></td></tr>
+    <tr class="add"><td>연속적인 행동</td><td>어렵다</td><td>다룰 수 있다</td><td><span class="tag4 add">추가</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="8" data-title="8장 → 9장 ③ 수식">
+  <span class="kicker">8장 → 9장 &nbsp;③ 수식</span>
+  <h2>오차 줄이기에서 수익 늘리기로</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">8장</span>$\displaystyle \theta \leftarrow \theta \,\textcolor{#B83A2B}{-}\, \eta\,\nabla_\theta\,\textcolor{#B83A2B}{\Big( T - Q_\theta(S,A) \Big)^2}$</div>
+    <div class="eq after frag"><span class="tag tb">9장</span>$\displaystyle \theta \leftarrow \theta \,\underbrace{\textcolor{#2F7D57}{+}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}}\, \alpha\,\textcolor{#2F7D57}{\nabla_\theta J(\theta)}, \qquad \nabla_\theta J(\theta) = \mathbb{E}\Big[ \sum_t \underbrace{\textcolor{#2F7D57}{G_t}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{3}}}$}}\, \underbrace{\textcolor{#2F7D57}{\nabla_\theta \log \pi_\theta(A_t \mid S_t)}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}} \Big]$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>하강 → 상승</h4>손실을 줄이는 대신 목적 함수를 키운다. 코드에서는 부호를 뒤집어 같은 옵티마이저를 쓴다.</div>
+    <div class="inc"><h4><b>2</b>오차의 제곱 → $\log \pi_\theta$</h4><span class="nw">$\nabla_\theta \log \pi_\theta(A_t|S_t)$는</span> 방금 한 행동의 확률을 높이는 방향이다.</div>
+    <div class="inc"><h4><b>3</b>가중치 $G_t$</h4>수익이 클수록 그 방향으로 더 많이 간다. 베이스라인과 TD 오차 <span class="nw">$\delta_t$로</span> 다듬으면 덜 흔들린다.</div>
+  </div>
+  <div class="back frag"><span class="label">닮은 곳 찾기</span>여기는 앞 장으로 되돌아가지 않는 <b>갈림길</b>이다. 대신 5 → 6장의 변화가 9장 안에서 되풀이된다. 끝까지 기다리는 REINFORCE(MC)에서, 매 걸음 배우는 행위자-비평자(TD)로.</div>
+  <aside class="notes">행위자-비평자의 가중치 δ = R + γV(S′) − V(S)는 6장의 TD 오차와 똑같은 식입니다. 나란히 적어 보여 주세요.</aside>
+</section>
+
+<section class="slide" data-t="8" data-title="8장 → 9장 ④ 코드">
+  <span class="kicker">8장 → 9장 &nbsp;④ 코드</span>
+  <h2>max와 버퍼가 사라지고 확률이 남는다</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">8장</span>DQN</div><pre data-code="dqn_act" data-mark="del:2-4:1 chg:6 del:7 del:10-11 del:13-14:2 del:16 del:17:3"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">9장</span>정책 경사법</div><pre data-code="reinforce" data-mark="chg:3 add:5:1 chg:6 add:11 add:12-13:2 add:14:3"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b><span class="nw">$\varepsilon$으로</span> 가르던 탐색이 사라진다. <b>확률대로 뽑는 것</b>이 곧 탐색이다.</div>
+    <div><b class="nb">2</b>다음 상태의 추정치 대신, 5장처럼 뒤에서부터 <b>수익</b> <code>G</code>를 구한다.</div>
+    <div><b class="nb">3</b>오차의 제곱 대신 <code>-log(prob) * G</code>. 수익이 클수록 그 행동의 확률을 더 높인다.</div>
+  </div>
+</section>
+
+<section class="slide" data-t="8" data-title="8장 → 9장 ⑤ 흐름도">
+  <span class="kicker">8장 → 9장 &nbsp;⑤ 흐름도</span>
+  <h2>값을 거치지 않고, 확률에서 바로 행동한다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">8장</span>DQN</div><div class="fcbox"><div data-flow="dqn_act" data-mark="a:chg b:del c:chg t:del u:del" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">9장</span>REINFORCE</div><div class="fcbox"><div data-flow="reinforce" data-mark="a:chg b:add c:chg t:add u:add" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>8장의 신경망이 <b>가치</b> 대신 <b>정책</b>을 출력하게 하면 9장이다.</span><a href="ch09_pg.html">9장 열기 →</a></div>
+</section>
+
+<!-- ===================== 9장 → 10장 ===================== -->
+<section class="slide" data-t="9" data-anchor="t9" data-title="9장 → 10장 ① 지금 여기">
+  <span class="kicker">9장 → 10장 &nbsp;① 지금 여기</span>
+  <h2>기본 부품을 어떻게 다듬고 조합할까?</h2>
+  <div class="here">
+    <div class="left">
+      <div class="card sage"><h3>9장까지 할 수 있게 된 것</h3><ul><li>가치를 배우는 DQN과 정책을 배우는 REINFORCE를 만들었다</li><li>둘을 합친 행위자-비평자까지 왔다</li></ul></div>
+      <div class="card accent"><h3>아직 안 되는 것</h3><ul><li>한 번의 갱신으로 정책이 너무 많이 바뀌면 성능이 무너질 수 있다</li><li><span class="nw">온-정책이라</span> 경험을 한 번 쓰고 버린다</li><li>에이전트 하나의 경험은 서로 비슷비슷하다</li></ul></div>
+    </div>
+    <div class="quiz">
+      <div class="qh">먼저 예측해 보기</div>
+      <div class="qq">정책 경사법을 안정시키고 싶다. 정책이 한 번에 바뀌는 폭을 어떻게 해야 할까?</div>
+      <button class="opt" data-ok>① 일정한 폭을 넘지 않게 제한한다</button>
+      <button class="opt">② 가능한 한 크게 바꾼다</button>
+      <button class="opt">③ 매번 처음부터 다시 배운다</button>
+      <div class="ans frag">TRPO와 PPO의 생각이다. 조금씩만 바뀌게 막으면 <b>같은 경험으로 여러 번</b> 배워도 크게 어긋나지 않는다.</div>
+    </div>
+  </div>
+  <aside class="notes">10장은 구현보다 아이디어 중심입니다. 이 덱에서는 PPO를 대표로 잡아 9장과 비교합니다.</aside>
+</section>
+
+<section class="slide" data-t="9" data-title="9장 → 10장 ② 개념">
+  <span class="kicker">9장 → 10장 &nbsp;② 개념</span>
+  <h2>새 이론보다는, 고치고 합치는 장</h2>
+  <table class="tbl cmp">
+    <tr><th style="width:18%">관점</th><th style="width:33%"><span class="chapchip a">9장</span>정책 경사법</th><th><span class="chapchip b">10장</span>한 걸음 더</th><th style="width:96px">변화</th></tr>
+    <tr class="same"><td>뼈대</td><td>행위자-비평자, DQN</td><td>그대로 두고 개선을 더한다</td><td><span class="tag4 same">유지</span></td></tr>
+    <tr class="add"><td>정책이 바뀌는 폭</td><td>제한 없음</td><td>PPO: 확률의 비율을 <span class="nw">$1 \pm \epsilon$으로</span> 제한</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="chg"><td>경험 모으기</td><td>에이전트 1개</td><td>A3C · A2C: 여러 환경에서 동시에</td><td><span class="tag4 chg">변경</span></td></tr>
+    <tr class="add"><td>연속적인 행동</td><td>확률분포에서 뽑는다</td><td>DDPG: 결정적 정책 <span class="nw">$\mu_\theta(s)$가</span> 값을 바로 출력</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="add"><td>DQN의 개선</td><td>Double, PER, Dueling (8장)</td><td>레인보우: 여섯 가지를 한꺼번에</td><td><span class="tag4 add">추가</span></td></tr>
+    <tr class="add"><td>환경 모델</td><td>쓰지 않는다</td><td>알파제로: 바둑 규칙으로 앞을 내다본다 (4장에서 돌아온다)</td><td><span class="tag4 add">추가</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-t="9" data-title="9장 → 10장 ③ 수식">
+  <span class="kicker">9장 → 10장 &nbsp;③ 수식</span>
+  <h2>로그 확률 대신 비율, 그리고 제한 폭</h2>
+  <div class="eqrow">
+    <div class="eq"><span class="tag ta">9장</span>$\displaystyle \text{키울 값} = \textcolor{#B83A2B}{\log \pi_\theta(A_t \mid S_t)}\;\textcolor{#B83A2B}{\delta_t}, \qquad \delta_t = R_t + \gamma V_w(S_{t+1}) - V_w(S_t)$</div>
+    <div class="eq after frag"><span class="tag tb">10장</span>$\displaystyle \text{키울 값} = \min\Big( \underbrace{\textcolor{#2F7D57}{r_t(\theta)}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{1}}}$}}\,\underbrace{\textcolor{#2F7D57}{\hat{A}_t}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{2}}}$}},\ \underbrace{\textcolor{#2F7D57}{\operatorname{clip}\big(r_t(\theta),\,1-\epsilon,\,1+\epsilon\big)}}_{\colorbox{#3A2A1F}{$\scriptsize\textcolor{#FFFFFF}{\textsf{\textbf{3}}}$}}\,\hat{A}_t \Big), \qquad r_t(\theta) = \frac{\pi_\theta(A_t \mid S_t)}{\pi_{\theta_{\text{old}}}(A_t \mid S_t)}$</div>
+  </div>
+  <div class="incs frag">
+    <div class="inc"><h4><b>1</b>$\log \pi_\theta$ → $r_t(\theta)$</h4>경험을 모을 때의 정책과 지금 정책이 얼마나 달라졌는지를 비율로 잰다.</div>
+    <div class="inc"><h4><b>2</b>$\delta_t$ → $\hat{A}_t$</h4>‘기대보다 얼마나 좋았나’라는 역할은 같다. 보통 여러 걸음을 모아 추정한다.</div>
+    <div class="inc"><h4><b>3</b>잘라 내기(clip)</h4>비율이 <span class="nw">$1 \pm \epsilon$을</span> 벗어나면 더 바꿔도 이득이 없다. 이 <span class="nw">$\epsilon$은</span> $\varepsilon$-탐욕과 다른 값이다.</div>
+  </div>
+  <div class="back frag"><span class="label">되돌려 보기</span>갱신을 막 시작한 순간에는 <span class="nw">$\theta = \theta_{\text{old}}$라서</span> <span class="nw">$r_t = 1$이다.</span> 이때의 기울기는 $\hat{A}_t\,\nabla_\theta \log \pi_\theta$, 9장의 정책 경사와 똑같다.</div>
+  <aside class="notes">되돌려 보기: 비율을 θ로 미분하면 ∇π/π_old이고, θ=θ_old에서는 ∇π/π = ∇log π가 됩니다.</aside>
+</section>
+
+<section class="slide" data-t="9" data-title="9장 → 10장 ④ 코드">
+  <span class="kicker">9장 → 10장 &nbsp;④ 코드</span>
+  <h2>같은 데이터를 여러 번, 대신 조금씩</h2>
+  <div class="cols" style="gap:28px">
+    <div><div class="colhead"><span class="chapchip a">9장</span>정책 경사법</div><pre data-code="ac_torch" data-mark="chg:1-2:1 del:9:2"></pre></div>
+    <div><div class="colhead"><span class="chapchip b">10장</span>한 걸음 더</div><pre data-code="ppo" data-mark="chg:1 add:2:1 add:6:2 add:7-8:3 chg:9-10"></pre></div>
+  </div>
+  <div class="cnotes">
+    <div><b class="nb">1</b>한 번 쓰고 버리던 경험을 <b>모아서 여러 번</b> 쓴다.</div>
+    <div><b class="nb">2</b><code>log(prob)</code> 대신 옛 확률과의 <b>비율</b>을 계산한다.</div>
+    <div><b class="nb">3</b><code>clamp</code>가 안전벨트다. 비율이 범위를 벗어나면 더 밀어붙일 이유가 사라진다.</div>
+  </div>
+  <p class="cnote1">10장에는 책의 코드가 없다. 오른쪽은 PPO의 정책 갱신만 PyTorch로 옮긴 보충 코드다 (가치 신경망 갱신은 생략).</p>
+</section>
+
+<section class="slide" data-t="9" data-title="9장 → 10장 ⑤ 흐름도">
+  <span class="kicker">9장 → 10장 &nbsp;⑤ 흐름도</span>
+  <h2>모으고, 여러 번 배우고, 다시 모은다</h2>
+  <div class="cols" style="gap:24px">
+    <div><div class="colhead"><span class="chapchip a">9장</span>행위자-비평자</div><div class="fcbox"><div data-flow="ac" data-mark="a:chg b:chg c:del x:del" data-h="372"></div></div></div>
+    <div><div class="colhead"><span class="chapchip b">10장</span>PPO</div><div class="fcbox"><div data-flow="ppo" data-mark="o:add a:chg b:chg c:add d:add" data-h="372"></div></div></div>
+  </div>
+  <div class="oneline"><span class="label">한 문장으로</span><span>9장에 <b>안전장치</b>와 <b>조합</b>을 더하면 10장이다.</span><a href="ch10_beyond.html">10장 열기 →</a></div>
+</section>
+
+<section class="slide" data-title="복습 1: 한 식의 변화" data-anchor="evolve">
+  <span class="kicker sage">복습 1 · 한 식의 변화</span>
+  <h2 style="margin-bottom:12px">같은 뼈대에서 목표를 갈아 끼운다</h2>
+  <div class="skeleton">새 값 ← <span class="s1">지금 값</span> + <span class="s2">보폭</span> × ( <span class="s3">목표</span> − <span class="s1">지금 값</span> )</div>
+  <table class="tbl evo">
+    <tr><th style="width:19%">장</th><th style="width:15%">지금 값</th><th style="width:14%">보폭</th><th style="width:26%">목표</th><th>목표의 재료</th></tr>
+    <tr class="frag"><td><b>1장</b> 표본 평균</td><td>$Q(A)$</td><td>$\frac{1}{n}$ 또는 $\alpha$</td><td class="tg">$R$</td><td>방금 받은 보상</td></tr>
+    <tr class="frag"><td><b>2–3장</b> 정의와 방정식</td><td>고치지 않는다</td><td></td><td class="tg">$G_t = R_t + \gamma\,G_{t+1}$</td><td>목표가 무엇인지 정한다</td></tr>
+    <tr class="frag"><td><b>4장</b> DP</td><td>$V(s)$</td><td>1 (통째로 교체)</td><td class="tg">$\sum \pi\,p\,\{\,r + \gamma V(s')\,\}$</td><td>모델로 계산한 평균</td></tr>
+    <tr class="frag"><td><b>5장</b> MC</td><td>$Q(S_t,A_t)$</td><td>$\alpha$</td><td class="tg">$G_t$</td><td>끝까지 가서 받은 수익</td></tr>
+    <tr class="frag"><td><b>6장</b> SARSA</td><td>$Q(S_t,A_t)$</td><td>$\alpha$</td><td class="tg">$R_t + \gamma\,Q(S_{t+1}, A_{t+1})$</td><td>실제로 할 다음 행동</td></tr>
+    <tr class="frag"><td><b>6장</b> Q 러닝</td><td>$Q(S_t,A_t)$</td><td>$\alpha$</td><td class="tg">$R_t + \gamma \max_a Q(S_{t+1}, a)$</td><td>가장 좋은 다음 행동</td></tr>
+    <tr class="frag"><td><b>7장</b> 신경망 Q 러닝</td><td>$Q_\theta$ (손실로)</td><td>$\eta$</td><td class="tg">$R_t + \gamma \max_a Q_\theta(S_{t+1}, a)$</td><td>신경망이 계산한 값</td></tr>
+    <tr class="frag"><td><b>8장</b> DQN</td><td>$Q_\theta$ (손실로)</td><td>$\eta$</td><td class="tg">$R_t + \gamma \max_a Q_{\theta^-}(S_{t+1}, a)$</td><td>고정해 둔 복사본의 값</td></tr>
+    <tr class="frag"><td><b>9장</b> 비평자</td><td>$V_w$ (손실로)</td><td>$\eta$</td><td class="tg">$R_t + \gamma V_w(S_{t+1})$</td><td>목표와의 차이 = 행위자의 가중치</td></tr>
+  </table>
+  <aside class="notes">→ 키를 누를 때마다 한 줄씩 나옵니다. 다음 줄을 펼치기 전에 ‘목표 칸에 무엇이 들어갈까요?’라고 물어보세요. 9장의 행위자(정책)는 목표 쪽으로 옮기는 식이 아니라 기대 수익을 키우는 식입니다. 다만 ‘목표 − 지금 값’이 그대로 가중치로 쓰입니다.</aside>
+</section>
+
+<section class="slide" data-title="복습 2: 되돌아오는 생각들" data-anchor="matrix">
+  <span class="kicker sage">복습 2 · 되돌아오는 생각들</span>
+  <h2>사라진 생각은 뒤에서 다시 나온다</h2>
+  <table class="tbl mat">
+    <tr><th></th><th>1<br>밴디트</th><th>2<br>MDP</th><th>3<br>벨만</th><th>4<br>DP</th><th>5<br>MC</th><th>6<br>TD</th><th>7<br>신경망</th><th>8<br>DQN</th><th>9<br>정책<br>경사</th><th>10<br>한 걸음<br>더</th></tr>
+    <tr><td>상태가 있다</td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td></tr>
+    <tr><td>환경 모델을 쓴다</td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="h r" role="img" aria-label="일부, 다시 등장"></span></td></tr>
+    <tr><td>경험(샘플)으로 배운다</td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y r" role="img" aria-label="해당, 다시 등장"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td></tr>
+    <tr><td>추정치로 추정치를 고친다</td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y r" role="img" aria-label="해당, 다시 등장"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="h" role="img" aria-label="일부"></span></td><td><span class="h" role="img" aria-label="일부"></span></td></tr>
+    <tr><td>탐색이 필요하다</td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y r" role="img" aria-label="해당, 다시 등장"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td></tr>
+    <tr><td>에피소드 끝까지 기다린다</td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="h r" role="img" aria-label="일부, 다시 등장"></span></td><td><span class="h" role="img" aria-label="일부"></span></td></tr>
+    <tr><td>신경망을 쓴다</td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="y" role="img" aria-label="해당"></span></td></tr>
+    <tr><td>정책을 직접 배운다</td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="" role="img" aria-label="해당 없음"></span></td><td><span class="y" role="img" aria-label="해당"></span></td><td><span class="h" role="img" aria-label="일부"></span></td></tr>
+  </table>
+  <div class="matkey"><span><i class="y"></i>해당</span><span><i class="h"></i>일부 알고리즘만</span><span><i></i>해당 없음</span><span><i class="y r"></i>앞에서 사라졌다가 다시 나온 곳</span></div>
+  <div class="callout honey" style="margin:10px 0 0;font-size:20px;padding:10px 20px"><span class="label">되돌아온 곳</span>1장의 <b>표본 평균</b>은 5장에서, 4장의 <b>부트스트래핑</b>은 6장에서, 4장의 <b>환경 모델</b>은 10장의 알파제로에서 돌아온다.</div>
+  <aside class="notes">9장의 반쪽 원: REINFORCE는 끝까지 기다리고, 행위자-비평자는 부트스트래핑을 합니다. 10장의 반쪽 원: 알파제로는 바둑 규칙(모델)을 쓰고 한 판이 끝난 뒤 승패로 배웁니다. PPO와 레인보우는 모델 없이 추정치로 배웁니다. 레인보우는 정책을 직접 배우지 않습니다.</aside>
+</section>
+
+<section class="slide" data-title="두 장 골라 비교하기" data-anchor="compare">
+  <h2 style="margin-bottom:12px">두 장 골라 비교하기</h2>
+  <div class="demo" data-demo="compare"></div>
+  <aside class="notes">4장과 8장(모델이 있고 없고), 1장과 5장(표본 평균의 귀환), 6장과 9장(TD 오차의 재등장)이 이야깃거리가 많은 조합입니다. 2·3·10장의 코드는 책에 없어 보충 코드로 표시됩니다.</aside>
+</section>
+
+<section class="slide bridge" data-title="마무리">
+  <div class="kicker">마무리</div>
+  <div class="q">책을 덮고, 각 화살표를 <span class="hl">한 문장</span>으로 말해 보자.<br>막히는 곳이 다시 볼 곳이다.</div>
+  <div class="linkrow"><a data-to="t1" href="#">1 → 2장</a><a data-to="t2" href="#">2 → 3장</a><a data-to="t3" href="#">3 → 4장</a><a data-to="t4" href="#">4 → 5장</a><a data-to="t5" href="#">5 → 6장</a><a data-to="t6" href="#">6 → 7장</a><a data-to="t7" href="#">7 → 8장</a><a data-to="t8" href="#">8 → 9장</a><a data-to="t9" href="#">9 → 10장</a></div>
+  <div><a class="btn-next" data-to="compare" href="#">두 장 골라 비교하기</a><a class="btn-next ghost" href="index.html">강의 목차</a></div>
+  <aside class="notes">두 명씩 짝을 지어 번갈아 설명하게 하면 좋습니다. 각 구간의 마지막 슬라이드(흐름도) 아래에 ‘한 문장으로’가 있으니 답을 맞춰 볼 수 있습니다.</aside>
+</section>
+
+</div>
+</body>
+</html>

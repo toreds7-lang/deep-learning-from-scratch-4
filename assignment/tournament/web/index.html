@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오목 강화 학습 토너먼트</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E9B867'/%3E%3Ccircle cx='12' cy='13' r='7' fill='%232B2320'/%3E%3Ccircle cx='21' cy='20' r='7' fill='%23FFFDF8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F0C578"/><stop offset="1" stop-color="#E2AB56"/></linearGradient>
+  <radialGradient id="k" cx=".36" cy=".3" r=".75"><stop stop-color="#6E6058"/><stop offset=".6" stop-color="#231B18"/><stop offset="1" stop-color="#120D0B"/></radialGradient>
+  <radialGradient id="w" cx=".36" cy=".3" r=".8"><stop stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F6EFE4"/><stop offset="1" stop-color="#D8CBB8"/></radialGradient>
+</defs></svg>
+<header class="top">
+  <h1><span class="mark" aria-hidden="true"><i></i><i></i></span>오목 토너먼트</h1>
+  <nav aria-label="화면">
+    <button data-tab="people">참가자</button>
+    <button data-tab="draw">대진표</button>
+    <button data-tab="game">경기</button>
+    <button data-tab="rank">결과</button>
+  </nav>
+  <p id="status" role="status"></p>
+  <button class="btn small" data-do="reset" hidden>초기화</button>
+</header>
+<p id="banner" role="alert" hidden></p>
+<main>
+  <section id="people" hidden></section>
+  <section id="draw" hidden></section>
+  <section id="game" hidden>
+    <div id="one" hidden></div>
+    <div id="hall" hidden><div class="hall-head"></div><div class="hall-body"></div><div class="hall-foot"></div></div>
+  </section>
+  <section id="rank" hidden></section>
+</main>
+<dialog id="reset" aria-labelledby="reset-title">
+  <h2 id="reset-title">무엇을 초기화할까요?</h2>
+  <button data-do="again"><strong>처음부터 다시 보기</strong>같은 경기를 처음부터 다시 보여 줍니다. 공개한 결과는 다시 가려집니다.</button>
+  <button data-do="close"><strong>새 대회 준비하기</strong>대진표를 비우고 참가자 화면으로 돌아갑니다. 참가자와 예선 점수는 그대로 남습니다.</button>
+  <button data-do="clear"><strong>모두 비우기</strong>참가자까지 비웁니다. 제출물은 지우지 않고 assignment/results 안의 보관 폴더로 옮깁니다.</button>
+  <form method="dialog"><button class="btn">취소</button></form>
+</dialog>
+<div id="drop" hidden>여기에 zip 파일을 놓으세요</div>
+<div id="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

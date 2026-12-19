@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7장 신경망과 Q 러닝 · 밑바닥부터 시작하는 딥러닝 4</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/vendor/hljs/highlight.min.js"></script>
+<script defer src="assets/js/demos.js"></script>
+<script defer src="assets/js/deck.js"></script>
+</head>
+<body>
+<div class="deck" data-chapter="7장 · 신경망과 Q 러닝" data-home="index.html">
+
+<section class="slide title-slide">
+  <div class="series">밑바닥부터 시작하는 딥러닝 ❹ · 강화 학습 편 — 사내 스터디</div>
+  <div class="chapnum">CHAPTER <b>7</b></div>
+  <h1>신경망과 Q 러닝</h1>
+  <div class="subtitle">표에서 함수로 — Q 함수를 신경망으로 근사한다</div>
+  <div class="chips"><span>DeZero 기초</span><span>자동 미분과 최적화</span><span>선형 회귀</span><span>신경망 · 활성화 함수</span><span>원-핫 전처리</span><span>신경망 Q 러닝</span></div>
+  <div class="sun">🧠</div>
+  <div class="meta">→ / Space 다음 · ← 이전 · M 슬라이드 목록 · N 발표자 노트 · F 전체화면</div>
+  <aside class="notes">6장까지는 Q를 표로 저장했습니다. 상태가 많아지면 표는 불가능합니다. 이번 장은 딥러닝 기초를 빠르게 훑고, Q 러닝에 신경망을 결합합니다. 딥러닝에 익숙한 분들은 7.1~7.3을 빠르게 넘어가도 됩니다.</aside>
+</section>
+
+<section class="slide" data-title="이번 장의 로드맵">
+  <span class="kicker">ROADMAP</span>
+  <h2>이번 장의 로드맵</h2>
+  <div class="agenda">
+    <div class="item"><div class="n">7.1</div><div><div class="t">DeZero 기초</div><div class="d">사용법 · 다차원 배열(텐서)과 함수 · 최적화</div></div></div>
+    <div class="item demo-mark"><div class="n">7.2</div><div><div class="t">선형 회귀</div><div class="d">토이 데이터셋 · 이론 · 구현</div></div></div>
+    <div class="item demo-mark"><div class="n">7.3</div><div><div class="t">신경망</div><div class="d">비선형 데이터 · 활성화 함수 · 계층과 모델 · 옵티마이저</div></div></div>
+    <div class="item"><div class="n">7.4</div><div><div class="t">Q 러닝과 신경망</div><div class="d">전처리 · Q 함수 신경망 · 신경망 Q 러닝</div></div></div>
+    <div class="item"><div class="n">7.5</div><div><div class="t">정리</div><div class="d">함수 근사로의 전환</div></div></div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">7.1</div>
+  <h2>DeZero 기초</h2>
+  <div class="subs"><span><i>7.1.1</i>DeZero 사용법</span><span><i>7.1.2</i>다차원 배열(텐서)과 함수</span><span><i>7.1.3</i>최적화</span></div>
+  <div class="hook">시리즈 3편에서 직접 만든 딥러닝 프레임워크 — PyTorch와 거의 같은 사용감</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.1.1 DeZero 사용법</span>
+  <h2>DeZero: 밑바닥부터 만든 프레임워크</h2>
+  <div class="cols r37 mid">
+    <figure class="fig sm"><img src="assets/fig/7-1.png" alt="그림 7-1 밑바닥부터 시작하는 딥러닝 3과 DeZero"></figure>
+    <div>
+<pre data-file="ch07/dezero1.py"><code class="language-python">import numpy as np
+from dezero import Variable
+import dezero.functions as F
+# 벡터의 내적
+a = Variable(np.array([1, 2, 3]))
+b = Variable(np.array([4, 5, 6]))
+c = F.matmul(a, b)
+print(c)   # variable(32)
+
+# 행렬의 곱
+a = np.array([[1, 2], [3, 4]])
+b = np.array([[5, 6], [7, 8]])
+c = F.matmul(a, b)
+print(c)   # variable([[19 22] [43 50]])</code></pre>
+      <p class="small"><code>pip install dezero</code> · 저장소의 <code>pytorch/</code> 폴더에 PyTorch 포팅 버전도 있다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.1.1 DeZero 사용법 · 보충</span>
+  <h2>DeZero ↔ PyTorch 대응표</h2>
+  <table class="tbl">
+    <tr><th>하는 일</th><th>DeZero</th><th>PyTorch</th></tr>
+    <tr><td>미분 가능한 텐서</td><td><code>Variable(np.array(...))</code></td><td><code>torch.tensor(..., requires_grad=True)</code></td></tr>
+    <tr><td>완전연결 계층</td><td><code>L.Linear(out_size)</code> <span class="small">(입력 크기 자동)</span></td><td><code>nn.Linear(in_size, out_size)</code></td></tr>
+    <tr><td>모델 정의</td><td><code>class Net(Model)</code> + <code>forward</code></td><td><code>class Net(nn.Module)</code> + <code>forward</code></td></tr>
+    <tr><td>기울기 초기화</td><td><code>model.cleargrads()</code></td><td><code>optimizer.zero_grad()</code></td></tr>
+    <tr><td>역전파 · 갱신</td><td><code>loss.backward()</code> · <code>optimizer.update()</code></td><td><code>loss.backward()</code> · <code>optimizer.step()</code></td></tr>
+    <tr class="hi"><td>역전파 대상에서 제외</td><td><code>x.unchain()</code></td><td><code>x.detach()</code></td></tr>
+  </table>
+  <div class="callout sage mt2"><span class="label">TIP</span>책의 코드를 실무에 옮길 때는 <code>pytorch/dqn.py</code>, <code>pytorch/reinforce.py</code>, <code>pytorch/actor_critic.py</code>를 참고하세요.</div>
+  <aside class="notes">이 표는 책에는 없는 보충 자료입니다. 동료들이 대부분 PyTorch를 쓰므로 미리 대응 관계를 보여주면 이후 코드가 훨씬 편하게 읽힙니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.1.2 다차원 배열(텐서)과 함수</span>
+  <h2>텐서와 행렬 곱의 형상 규칙</h2>
+  <div class="cols mid">
+    <figure class="fig sm"><img src="assets/fig/7-2.png" style="max-height:200px" alt="그림 7-2 다차원 배열의 예"></figure>
+    <figure class="fig sm"><img src="assets/fig/7-3.png" style="max-height:200px" alt="그림 7-3 행렬 곱 계산 방법"></figure>
+  </div>
+  <figure class="fig sm mt1" style="align-self:center"><img src="assets/fig/7-4.png" alt="그림 7-4 행렬 곱에서는 해당 차원의 원소 개수를 일치시켜야 한다"></figure>
+  <p class="center small mt1">$(3 \times 2)$ 행렬 × $(2 \times 4)$ 행렬 = $(3 \times 4)$ 행렬 — 안쪽 차원이 같아야 한다</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.1.3 최적화</span>
+  <h2>자동 미분 + 경사 하강법</h2>
+  <div class="cols r55 mid">
+<pre class="sm" data-file="ch07/dezero2.py"><code class="language-python">def rosenbrock(x0, x1):
+    y = 100 * (x1 - x0 ** 2) ** 2 + (x0 - 1) ** 2
+    return y
+
+x0 = Variable(np.array(0.0))
+x1 = Variable(np.array(2.0))
+lr = 0.001   # 학습률
+
+for i in range(10000):
+    y = rosenbrock(x0, x1)
+    x0.cleargrad()      # 미분 초기화
+    x1.cleargrad()
+    y.backward()        # 역전파 → x0.grad, x1.grad
+    x0.data -= lr * x0.grad.data   # 경사 하강
+    x1.data -= lr * x1.grad.data
+
+print(x0, x1)   # → 1.0, 1.0 근처 (최솟값)</code></pre>
+    <div>
+      <div class="eq big">$x \leftarrow x - \eta\, \dfrac{\partial y}{\partial x}$</div>
+      <ul class="dots">
+        <li><code>backward()</code> 한 번으로 모든 변수의 기울기를 자동 계산</li>
+        <li>기울기 반대 방향으로 조금씩 이동 → 함수의 최솟값</li>
+        <li>로젠브록 함수의 최솟값은 $(x_0, x_1) = (1, 1)$</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">7.2</div>
+  <h2>선형 회귀</h2>
+  <div class="subs"><span><i>7.2.1</i>토이 데이터셋</span><span><i>7.2.2</i>선형 회귀 이론</span><span><i>7.2.3</i>선형 회귀 구현</span></div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.2.1 – 7.2.2 선형 회귀 이론</span>
+  <h2>데이터에 맞는 직선 찾기</h2>
+  <div class="cols mid">
+    <figure class="fig sm"><img src="assets/fig/7-5.png" alt="그림 7-5 노이즈가 포함된 데이터셋"></figure>
+    <div>
+      <figure class="fig sm"><img src="assets/fig/7-6.png" style="max-height:170px" alt="그림 7-6 선형 회귀의 예"></figure>
+      <div class="eq mt1"><span class="tag">모델</span>$\hat{y} = W x + b$</div>
+      <div class="eq"><span class="tag accent">손실: 평균 제곱 오차 (MSE)</span>$L = \dfrac{1}{N}\displaystyle\sum_{i=1}^{N}\big(f(x_i) - y_i\big)^2$</div>
+    </div>
+  </div>
+  <p class="center small">토이 데이터: $y = 5 + 2x + \text{noise}$, 100개 · 잔차(빨간 선과 점 사이)의 제곱 평균을 최소화</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.2.3 선형 회귀 구현</span>
+  <h2>예측 → 손실 → 역전파 → 갱신</h2>
+  <div class="cols r55 mid">
+<pre class="sm" data-file="ch07/dezero3.py"><code class="language-python">W = Variable(np.zeros((1, 1)))
+b = Variable(np.zeros(1))
+
+def predict(x):
+    y = F.matmul(x, W) + b   # 여러 데이터 일괄 계산
+    return y
+
+def mean_squared_error(x0, x1):
+    diff = x0 - x1
+    return F.sum(diff ** 2) / len(diff)
+
+lr = 0.1
+for i in range(100):
+    y_pred = predict(x)
+    loss = mean_squared_error(y, y_pred)
+    W.cleargrad()
+    b.cleargrad()
+    loss.backward()
+    W.data -= lr * W.grad.data
+    b.data -= lr * b.grad.data</code></pre>
+    <div>
+      <figure class="fig sm"><img src="assets/fig/7-9.png" alt="그림 7-9 학습 후 모델"></figure>
+      <p class="small center mt1">학습 결과 $W \approx 2.1$, $b \approx 5.5$ <span class="muted">(노이즈가 0~1 균등분포라 b가 5보다 조금 크다)</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: 선형 회귀">
+  <h2 style="margin-bottom:10px">직접 돌려보기: 경사 하강법으로 직선 맞추기</h2>
+  <div class="demo" data-demo="nnfit" data-model="lin"></div>
+  <aside class="notes">학습률을 0.5 근처로 올리면 손실이 진동하거나 발산하는 것도 보여줄 수 있습니다. 모델을 ‘신경망’으로 바꾸면 다음 절 데모가 됩니다.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">7.3</div>
+  <h2>신경망</h2>
+  <div class="subs"><span><i>7.3.1</i>비선형 데이터셋</span><span><i>7.3.2</i>선형 변환과 활성화 함수</span><span><i>7.3.3</i>신경망 구현</span><span><i>7.3.4</i>계층과 모델</span><span><i>7.3.5</i>옵티마이저</span></div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.3.1 – 7.3.2 비선형 데이터 · 활성화 함수</span>
+  <h2>직선으로는 안 되는 데이터</h2>
+  <div class="cols r46 mid">
+    <figure class="fig md"><img src="assets/fig/7-10.png" alt="그림 7-10 비선형 데이터셋"></figure>
+    <div>
+      <figure class="fig sm"><img src="assets/fig/7-11.png" alt="그림 7-11 시그모이드와 ReLU"></figure>
+      <div class="eq mt1">$\text{선형 변환 } y = xW + b \;\;\to\;\; \text{활성화 함수 } \sigma(\cdot) \;\;\to\;\; \cdots$</div>
+      <p class="small">데이터: $y = \sin(2\pi x) + \text{noise}$. 선형 변환 사이에 <b>비선형 활성화 함수</b>(시그모이드, ReLU)를 끼워야 곡선을 표현할 수 있다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.3.3 – 7.3.5 계층 · 모델 · 옵티마이저</span>
+  <h2>TwoLayerNet: Model과 옵티마이저 사용</h2>
+  <div class="cols r55 mid">
+<pre class="sm" data-file="ch07/dezero4.py"><code class="language-python">class TwoLayerNet(Model):
+    def __init__(self, hidden_size, out_size):
+        super().__init__()
+        self.l1 = L.Linear(hidden_size)
+        self.l2 = L.Linear(out_size)
+    def forward(self, x):
+        y = F.sigmoid(self.l1(x))
+        y = self.l2(y)
+        return y
+
+model = TwoLayerNet(10, 1)
+optimizer = optimizers.SGD(lr)   # 옵티마이저 생성
+optimizer.setup(model)           # 모델 등록
+
+for i in range(10000):
+    y_pred = model(x)
+    loss = F.mean_squared_error(y, y_pred)
+    model.cleargrads()
+    loss.backward()
+    optimizer.update()           # 매개변수 갱신</code></pre>
+    <div>
+      <figure class="fig md"><img src="assets/fig/7-12.png" alt="그림 7-12 학습이 끝난 신경망으로 예측한 곡선"></figure>
+      <ul class="dots small mt1">
+        <li><b>계층</b>(Linear)이 매개변수를 관리, <b>모델</b>이 계층을 묶음</li>
+        <li><b>옵티마이저</b>: SGD, Momentum, Adam … 갱신 규칙을 교체 가능</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="LIVE DEMO: 신경망">
+  <h2 style="margin-bottom:10px">직접 돌려보기: 신경망으로 사인 곡선 맞추기</h2>
+  <div class="demo" data-demo="nnfit" data-model="nn"></div>
+  <aside class="notes">은닉층 10개의 시그모이드 신경망, 책과 같은 학습률 0.2, 최대 10,000회 반복입니다. 초반엔 직선처럼 보이다가 어느 순간 곡선이 휘어지며 손실이 뚝 떨어지는 순간이 있습니다.</aside>
+</section>
+
+<section class="slide section-slide">
+  <div class="secnum">7.4</div>
+  <h2>Q 러닝과 신경망</h2>
+  <div class="subs"><span><i>7.4.1</i>신경망의 전처리</span><span><i>7.4.2</i>Q 함수를 표현하는 신경망</span><span><i>7.4.3</i>신경망과 Q 러닝</span></div>
+  <div class="hook">Q 러닝의 갱신 = 목표값 쪽으로 Q를 움직이기 = <b>회귀 문제</b>!</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.4.1 신경망의 전처리</span>
+  <h2>상태를 원-핫 벡터로</h2>
+  <div class="cols r55 mid">
+<pre class="lg" data-file="ch07/q_learning_nn.py"><code class="language-python">def one_hot(state):
+    HEIGHT, WIDTH = 3, 4
+    vec = np.zeros(HEIGHT * WIDTH, dtype=np.float32)
+    y, x = state
+    idx = WIDTH * y + x
+    vec[idx] = 1.0
+    return vec[np.newaxis, :]   # 배치 축 추가
+
+one_hot((2, 0))
+# [[0 0 0 0 0 0 0 0 1 0 0 0]]  ← 12차원</code></pre>
+    <div>
+      <ul class="dots">
+        <li>좌표 <code>(y, x)</code>를 그대로 넣으면 “(2, 0)이 (1, 0)의 2배”처럼 <b>의미 없는 크기 관계</b>가 생긴다</li>
+        <li>범주형 데이터 → <b>원-핫 인코딩</b>이 일반적</li>
+        <li>신경망은 배치 단위로 처리하므로 형상은 <code>(1, 12)</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.4.2 Q 함수를 표현하는 신경망</span>
+  <h2>상태를 넣으면 모든 행동의 Q가 나온다</h2>
+  <div class="cols r46 mid">
+    <figure class="fig lg"><img src="assets/fig/7-13.png" alt="그림 7-13 두 가지 신경망 구조"></figure>
+    <div>
+<pre data-file="ch07/q_learning_nn.py"><code class="language-python">class QNet(Model):
+    def __init__(self):
+        super().__init__()
+        self.l1 = L.Linear(100)  # 중간층 크기
+        self.l2 = L.Linear(4)    # 행동의 개수
+
+    def forward(self, x):
+        x = F.relu(self.l1(x))
+        x = self.l2(x)
+        return x</code></pre>
+      <p class="small">위: $(s, a) \to Q(s,a)$ — 행동마다 따로 계산해야 함<br>아래: $s \to [Q(s,a_1), \ldots, Q(s,a_4)]$ — <b>한 번에</b> → max 계산이 쉽다 ✔</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.4.3 신경망과 Q 러닝</span>
+  <h2>Q 러닝을 회귀 문제로</h2>
+  <div class="cols r46 mid">
+    <div>
+      <div class="eq"><span class="tag">목표 (정답 레이블 역할)</span>$T = R_t + \gamma \max_a Q_\theta(S_{t+1}, a)$</div>
+      <div class="eq"><span class="tag accent">손실</span>$L(\theta) = \big(T - Q_\theta(S_t, A_t)\big)^2$</div>
+      <div class="callout honey"><span class="label">핵심</span>목표 $T$는 <b>상수</b>로 취급한다 (<code>unchain()</code>). 목표까지 미분하면 예측과 목표가 같이 움직여 학습이 엉뚱해진다.</div>
+    </div>
+<pre class="sm" data-file="ch07/q_learning_nn.py"><code class="language-python">def update(self, state, action, reward, next_state, done):
+    if done:   # 목표 상태에서의 Q는 항상 0
+        next_q = np.zeros(1)
+    else:
+        next_qs = self.qnet(next_state)
+        next_q = next_qs.max(axis=1)
+        next_q.unchain()   # 역전파 대상에서 제외
+
+    target = self.gamma * next_q + reward
+    qs = self.qnet(state)
+    q = qs[:, action]
+    loss = F.mean_squared_error(target, q)
+
+    self.qnet.cleargrads()
+    loss.backward()
+    self.optimizer.update()
+    return loss.data</code></pre>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.4.3 신경망과 Q 러닝</span>
+  <h2>결과: 표 없이도 Q 함수를 학습</h2>
+  <div class="cols mid">
+    <figure class="fig md"><img src="assets/fig/7-14.png" alt="그림 7-14 에피소드별 손실 추이"></figure>
+    <figure class="fig md"><img src="assets/fig/7-15.png" alt="그림 7-15 신경망 Q 러닝 결과"></figure>
+  </div>
+  <div class="cols mt1">
+    <p class="small center">손실이 줄어들지만 <b>뾰족한 튐</b>이 남아 있다 — 학습이 불안정할 수 있다는 신호</p>
+    <p class="small center">6장 표 방식과 거의 같은 Q 함수와 최적 정책 (SGD, lr=0.01, 1000 에피소드)</p>
+  </div>
+  <aside class="notes">그리드 월드는 12칸이라 표로도 충분하지만, 같은 코드가 상태가 거대한 문제로 확장됩니다. 다만 신경망 + 부트스트래핑 + 오프-정책 조합은 불안정해지기 쉽습니다 → 8장 DQN의 두 가지 기법이 해결합니다.</aside>
+</section>
+
+<section class="slide">
+  <span class="kicker">7.5 정리</span>
+  <h2>7장 핵심 정리</h2>
+  <ol class="takeaways">
+    <li>DeZero(≈PyTorch)로 <b>자동 미분</b>과 <b>경사 하강법</b>을 사용해 함수를 최적화할 수 있다.</li>
+    <li>선형 회귀와 신경망은 “예측 → MSE 손실 → 역전파 → 갱신” 루프로 학습한다. 비선형성은 <b>활성화 함수</b>에서 온다.</li>
+    <li>Q 함수를 표 대신 <b>신경망</b>으로 표현하면 거대한 상태 공간에도 일반화할 수 있다 (함수 근사).</li>
+    <li>신경망 Q 러닝 = 목표 $R + \gamma \max_a Q(S', a)$를 정답으로 하는 <b>회귀 문제</b>. 목표는 상수로 취급한다.</li>
+  </ol>
+</section>
+
+<section class="slide bridge">
+  <div class="kicker">NEXT</div>
+  <div class="q">신경망 Q 러닝은 <span class="hl">연속된 데이터의 상관관계</span>와 <span class="hl">계속 움직이는 목표</span> 때문에 불안정하다.<br>어떻게 안정화할까?</div>
+  <div class="next">8장 <b>DQN</b> — 경험 재생과 목표 신경망, 그리고 아타리</div>
+  <div><a class="btn-next" href="ch08_dqn.html">8장으로 →</a><a class="btn-next ghost" href="bridge.html#t7">7장과 8장 비교</a><a class="btn-next ghost" href="index.html">강의 목차</a></div>
+</section>
+
+</div>
+</body>
+</html>

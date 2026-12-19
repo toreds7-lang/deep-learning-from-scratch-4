@@ -1,0 +1,11 @@
+# 상위 .gitignore 가 *.json 을 제외하므로 필요한 것은 다시 포함한다
+!version.json
+# 만들어지는 파일
+www/
+*.apk
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/rlstudy.keystore
+__pycache__/

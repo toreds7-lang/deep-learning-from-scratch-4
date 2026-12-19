@@ -1,0 +1,1 @@
+{"base":{"stdout":"variable(0.9944984367782456) variable(0.9890050527419593)\n","figs":[],"summary":"","error":"","seconds":1.8},"exps":{"학습률 10배":{"stdout":"variable(nan) variable(nan)\n","figs":[],"summary":"","error":"","seconds":1.7},"1000번만":{"stdout":"variable(0.6837118569138317) variable(0.4659526837427042)\n","figs":[],"summary":"","error":"","seconds":0.3}}}
