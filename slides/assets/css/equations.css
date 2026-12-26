@@ -1,0 +1,94 @@
+/* 수식 한눈에 보기: deck.css 위에 얹는 스타일 */
+.f-def  { --c:#2F7591; --cs:var(--sky-soft);    --cb:#BCDDE9; }
+.f-upd  { --c:#3C7A5A; --cs:var(--sage-soft);   --cb:#BFDDC9; }
+.f-bell { --c:#9A5B07; --cs:var(--honey-soft);  --cb:#F5D49A; }
+.f-opt  { --c:#C8461F; --cs:var(--accent-soft); --cb:#F6C6AF; }
+.f-pol  { --c:#7C4A96; --cs:var(--plum-soft);   --cb:#DCC6E8; }
+.f-grad { --c:#A93A4F; --cs:#FBE3E7;            --cb:#EFBcc6; }
+
+/* ---------- 카드 ---------- */
+.ecard { background:#fff; border:1.5px solid var(--cb); border-radius:12px; cursor:pointer; overflow:hidden; text-align:left; }
+.ecard .hd { display:flex; align-items:baseline; gap:8px; }
+.ecard .no { flex:none; font-weight:800; color:var(--c); background:var(--cs); border-radius:6px; padding:0 7px; }
+.ecard .nm { font-weight:750; color:var(--ink); }
+.ecard .tx { text-align:center; white-space:nowrap; overflow:hidden; }
+.ecard .tx .in, .edetail .tx .in { display:inline-block; }
+.ecard .katex-display, .edetail .katex-display, .loupe .katex-display { margin:0; }
+.ecard.key { background:var(--cs); border-color:var(--c); }
+.ecard.key .no { background:var(--c); color:#fff; }
+.ecard:focus-visible, .eqbar button:focus-visible, .edetail button:focus-visible, .edetail a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+/* ---------- 지도 ---------- */
+.slide.eqmap { padding:0; }
+.eqbar { position:absolute; left:0; right:0; top:0; height:54px; padding:0 20px; display:flex; align-items:center; gap:14px; z-index:3; }
+.eqbar h2 { font-size:25px; margin:0; white-space:nowrap; }
+.eqbar .fams { display:flex; gap:6px; margin-left:auto; }
+.eqbar button { font:700 14px/1 var(--font); cursor:pointer; border-radius:999px; padding:7px 12px; background:var(--cs,#fff); color:var(--c,var(--ink-2)); border:1.5px solid var(--cb,var(--line-2)); white-space:nowrap; }
+.eqbar button[aria-pressed=true] { background:var(--c); color:#fff; }
+.eqbar .out { visibility:hidden; }
+.eqmap.zoomed .eqbar .out { visibility:visible; }
+.vp { position:absolute; left:12px; right:12px; top:54px; bottom:36px; overflow:hidden; border-radius:12px; background:#FFF6EA; cursor:grab; touch-action:none; }
+.vp.drag { cursor:grabbing; }
+.world { position:absolute; left:0; top:0; transform-origin:0 0; }
+.world.anim { transition:transform .45s ease; }
+.epanel { position:absolute; background:#FFFDF9; border:3px solid var(--line-2); border-radius:22px; padding:12px 14px 4px; }
+.epanel > h3 { font-size:32px !important; line-height:1.2; margin:0 4px 10px !important; white-space:nowrap; }
+.epanel .cards { column-gap:14px; }
+.world svg { position:absolute; left:0; top:0; z-index:1; pointer-events:none; overflow:visible; }
+.world path { fill:none; stroke:#B98F63; stroke-width:4; opacity:.75; }
+.world path.hot { stroke:var(--accent); stroke-width:7; opacity:1; }
+.world.focus path:not(.hot) { opacity:.12; }
+.world .ecard { position:relative; z-index:2; break-inside:avoid; margin:0 0 10px; padding:5px 10px 6px; line-height:1.3; border-width:2px; }
+.world .ecard .hd { font-size:17px; white-space:nowrap; }
+.world .ecard .tx { font-size:21px; margin-top:3px; }
+.world.focus .ecard:not(.rel):not(.self) { opacity:.3; }
+.world .ecard.self { box-shadow:0 0 0 5px var(--accent); }
+.world .ecard.rel { box-shadow:0 0 0 4px var(--honey); }
+.eqmap:not(.zoomed) .world .ecard { cursor:zoom-in; }
+
+.loupe { position:absolute; z-index:4; left:50%; transform:translateX(-50%); max-width:1160px; background:#fff; border:2.5px solid var(--c); border-radius:16px; padding:10px 24px 12px; box-shadow:var(--shadow); text-align:center; pointer-events:none; display:none; }
+.loupe.on { display:block; }
+.loupe .cap { font-size:17px; line-height:1.4; color:var(--ink-2); white-space:nowrap; }
+.loupe .cap b { color:var(--c); }
+.loupe .tx { font-size:27px; margin-top:4px; white-space:nowrap; }
+.maphint { position:absolute; left:0; right:0; bottom:9px; text-align:center; font-size:14px; color:var(--ink-2); pointer-events:none; }
+
+/* ---------- 장별 슬라이드 ---------- */
+.slide.eqpart { padding:26px 44px 46px; }
+.eqpart h2 { font-size:32px; margin-bottom:14px; }
+.eqpart h2 .en { font-size:20px; }
+.eqpart .grid { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-auto-flow:column; gap:10px 16px; }
+.eqpart .grid.one { grid-template-columns:1fr; }
+.eqpart .ecard { min-width:0; padding:7px 14px; display:flex; flex-direction:column; line-height:1.35; }
+.eqpart .ecard .hd { font-size:17px; white-space:nowrap; }
+.eqpart .ecard .ds { font-size:15px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; }
+.eqpart .ecard .tx { flex:1; display:flex; align-items:center; justify-content:center; font-size:21px; }
+.eqpart .grid.roomy .ecard { padding:14px 20px; }
+.eqpart .grid.roomy .ecard .hd { font-size:20px; }
+.eqpart .grid.roomy .ecard .ds { font-size:17px; }
+.eqpart .grid.roomy .ecard .tx { font-size:28px; }
+
+/* ---------- 상세 보기 ---------- */
+.edetail { position:absolute; inset:0; z-index:20; background:rgba(58,42,31,.42); display:none; align-items:center; justify-content:center; font-size:19px; line-height:1.5; }
+.edetail.on { display:flex; }
+.edetail .box { position:relative; width:1080px; max-height:680px; overflow:auto; background:var(--paper); border-radius:22px; border-top:9px solid var(--c); padding:22px 32px 24px; }
+.edetail .top { display:flex; align-items:center; gap:12px; padding-right:50px; }
+.edetail .no { font-weight:800; color:#fff; background:var(--c); border-radius:9px; padding:2px 12px; }
+.edetail h3 { font-size:28px; margin:0; }
+.edetail .fm { color:var(--c); font-weight:700; font-size:16px; }
+.edetail .x { position:absolute; right:22px; top:20px; }
+.edetail .tx { font-size:26px; margin:16px 0 12px; padding:16px; background:#fff; border:1.5px solid var(--line); border-radius:16px; text-align:center; overflow:hidden; white-space:nowrap; }
+.edetail p { margin:0 0 12px; }
+.edetail .links { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.edetail h4 { margin:0 0 6px; font-size:16px; color:var(--ink-2); }
+.edetail .chips { display:flex; flex-wrap:wrap; gap:6px; }
+.edetail button, .edetail .go { font:700 15px/1.3 var(--font); cursor:pointer; background:#fff; color:var(--ink); border:1.5px solid var(--line-2); border-radius:10px; padding:5px 11px; text-decoration:none; }
+.edetail .chips button { background:var(--cs); color:var(--c); border-color:var(--cb); }
+.edetail button:hover, .edetail .go:hover { border-color:var(--accent); }
+.edetail .acts { margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; }
+.edetail .none { color:var(--muted); font-size:16px; }
+@media print { .loupe, .edetail, .maphint, .eqbar .out { display:none !important; } .ecard, .epanel, .vp { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+@media (prefers-reduced-motion:reduce) { .world.anim { transition:none; } }
+.epanel > h3 { position:relative; z-index:2; width:max-content; background:#FFFDF9; }
+.eqpart .grid, .eqpart h2 { position:relative; }
+.katex .hangul_fallback, .katex .cjk_fallback { font-family:var(--font); }
