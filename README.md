@@ -18,6 +18,7 @@
 |ch01       |1장에서 사용하는 소스 코드 |
 |...        |...                          |
 |ch09       |9장에서 사용하는 소스 코드    |
+|ch10       |10장의 알고리즘을 새로 구현한 소스 코드(책에는 없음) |
 |common     |공통으로 사용하는 소스 코드   |
 |notebooks  |주피터 노트북 형태의 소스 코드 |
 |pytorch    |파이토치용으로 포팅된 소스 코드  |
@@ -27,13 +28,34 @@
 
 | 장 | Colab | 캐글 | Studio Lab |
 | :--- | :--- | :--- | :--- |
-| 1장 밴디트 문제| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/01_bandit.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/01_bandit.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/01_bandit.ipynb) |
-| 4장 동적 프로그래밍 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/04_dynamic_programming.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/04_dynamic_programming.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/04_dynamic_programming.ipynb) |
-| 5장 몬테카를로법 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/05_montecarlo.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/05_montecarlo.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/05_montecarlo.ipynb) |
-| 6장 TD법 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/06_temporal_difference.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/06_temporal_difference.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/06_temporal_difference.ipynb) |
-| 7장 신경망과 Q 러닝 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/07_neural_networks.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/07_neural_networks.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/07_neural_networks.ipynb) |
-| 8장 DQN | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/08_dqn.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/08_dqn.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/08_dqn.ipynb) |
-| 9장 정책 경사법  | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/09_policy_gradient.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/09_policy_gradient.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/oreilly-japan/deep-learning-from-scratch-4/blob/master/notebooks/09_policy_gradient.ipynb) |
+| 1장 밴디트 문제| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/01_bandit.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/01_bandit.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/01_bandit.ipynb) |
+| 4장 동적 프로그래밍 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/04_dynamic_programming.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/04_dynamic_programming.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/04_dynamic_programming.ipynb) |
+| 5장 몬테카를로법 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/05_montecarlo.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/05_montecarlo.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/05_montecarlo.ipynb) |
+| 6장 TD법 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/06_temporal_difference.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/06_temporal_difference.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/06_temporal_difference.ipynb) |
+| 7장 신경망과 Q 러닝 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/07_neural_networks.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/07_neural_networks.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/07_neural_networks.ipynb) |
+| 8장 DQN | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/08_dqn.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/08_dqn.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/08_dqn.ipynb) |
+| 9장 정책 경사법  | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/09_policy_gradient.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/09_policy_gradient.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/09_policy_gradient.ipynb) |
+| 10장 한 걸음 더 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/10_advanced_algorithms.ipynb) | [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/10_advanced_algorithms.ipynb) | [![Open In SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)](https://studiolab.sagemaker.aws/import/github/toreds7-lang/deep-learning-from-scratch-4/blob/master/notebooks/10_advanced_algorithms.ipynb) |
+
+10장은 책에 소스 코드가 없어서, A2C·PPO·DDPG·범주형 DQN·Noisy Network·미니 알파제로를 이 저장소에서 새로 구현했습니다. 같은 코드를 `ch10` 폴더의 파이썬 파일로도 실행할 수 있습니다.
+
+| 파일 | 절 | 출발점 | 실행 시간(CPU) |
+| :--- | :--- | :--- | :--- |
+| `ch10/a2c.py` | 10.2.1 A2C | `ch09/actor_critic.py` | 약 30초 |
+| `ch10/ppo.py` | 10.2.3 PPO | `ch10/a2c.py` | 약 30초 |
+| `ch10/ddpg.py` | 10.2.2 DDPG | `ch08/dqn.py` | 약 1분 |
+| `ch10/categorical_dqn.py` | 10.3.1 범주형 DQN | `ch08/dqn.py` | 약 1분 30초 |
+| `ch10/noisy_dqn.py` | 10.3.2 Noisy Network | `ch08/dqn.py` | 약 1분 30초 |
+| `ch10/mcts.py` | 10.4.1 몬테카를로 트리 탐색 | `ch01/bandit.py`의 탐색과 활용 | 약 5초 |
+| `ch10/alphazero.py` | 10.4.1 미니 알파제로 | `ch10/mcts.py` | 약 25초 |
+| `ch10/reward_hacking.py` | 10.5.2 보상 해킹 | `ch06/q_learning_simple.py` | 약 5초 |
+
+## 파이썬 파일을 읽는 방법
+
+- 파일 맨 위의 설명에 핵심 아이디어와 '예측해 보기' 질문이 있습니다. 실행하기 전에 답을 먼저 적어 보세요.
+- 주석의 `[보충]`은 책에 없는 설명용 코드, `[변경]`은 책과 달라진 줄입니다. 나머지 코드는 책과 같습니다.
+- 5~7장의 그리드 월드 파일은 끝에서 `common/check.py`로 학습 결과를 4장의 정답과 비교해 출력합니다.
+- `ch10`의 코드는 모두 새로 쓴 것이라 표시가 다릅니다. `[8장]`, `[9장]`은 그 장에서 가져온 방법, `★`은 알고리즘의 핵심이 되는 줄입니다.
 
 
 ## 요구사항
@@ -42,9 +64,15 @@
 * 파이썬 3.x
 * NumPy
 * Matplotlib
-* OpenAI Gym
+* Gymnasium (OpenAI Gym의 후속 패키지)
 * DeZero (혹은 파이토치)
  
+다음 명령으로 한 번에 설치할 수 있습니다.
+
+```
+$ pip install numpy matplotlib "gymnasium[classic-control]" dezero
+```
+
 이 책은 딥러닝 프레임워크로 DeZero를 사용합니다. DeZero는 시리즈 3편에서 만든 프레임워크입니다('pip install dezero' 명령으로 설치할 수 있습니다).
 
 파이토치를 사용한 구현은 [pytorch 디렉터리](https://github.com/WegraLee/deep-learning-from-scratch-4/tree/master/pytorch)에서 제공합니다.
@@ -56,6 +84,7 @@
 ```
 $ python ch01/avg.py
 $ python ch08/dqn.py
+$ python ch10/ppo.py
 
 $ cd ch09
 $ python actor_critic.py

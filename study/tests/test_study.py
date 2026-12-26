@@ -149,9 +149,11 @@ class StudyTest(unittest.TestCase):
         self.assertEqual("".join(e.get("text", "") for e in ev), "안녕하세요")
 
     def test_prompt_carries_what_the_student_sees(self):
-        _, ev = self.ask("되돌려줘", deck="ch06_td.html", slide=18, lines=[39, 40], step="STEP위치", extra="EXTRA내용", mode="hint", history=[{"role": "user", "text": "이전질문"}])
+        code = "        target = reward + self.gamma * next_q"
+        n = server.get_lesson("ch06/sarsa")["source"].split("\n").index(code) + 1
+        _, ev = self.ask("되돌려줘", deck="ch06_td.html", slide=18, lines=[n, n + 1], step="STEP위치", extra="EXTRA내용", mode="hint", history=[{"role": "user", "text": "이전질문"}])
         got = json.loads(ev[0]["text"])
-        for s in ("슬라이드 18", "Q 러닝의 특징", "L39:         target = reward + self.gamma * next_q", "STEP위치", "EXTRA내용", "이전질문"):
+        for s in ("슬라이드 18", "Q 러닝의 특징", f"L{n}: {code}", "STEP위치", "EXTRA내용", "이전질문"):
             self.assertIn(s, got["prompt"])
         self.assertIn("ch06/sarsa.py", got["system"])
         self.assertNotIn("htmlData", got["system"])
@@ -162,9 +164,9 @@ class StudyTest(unittest.TestCase):
 
     def test_predict_has_no_tools_and_shows_changes(self):
         src = server.get_lesson("ch06/sarsa")["source"]
-        _, ev = self.ask("", kind="predict", code=src.replace("self.alpha = 0.8", "self.alpha = 0.1") + "\n# 되돌려줘", guess="내예상")
+        _, ev = self.ask("", kind="predict", code=src.replace("self.alpha = 0.1", "self.alpha = 0.3") + "\n# 되돌려줘", guess="내예상")
         got = json.loads(ev[0]["text"])
-        self.assertIn("+        self.alpha = 0.1", got["prompt"])
+        self.assertIn("+        self.alpha = 0.3", got["prompt"])
         self.assertIn("내예상", got["prompt"])
         self.assertEqual(got["args"][got["args"].index("--tools") + 1], "")
 

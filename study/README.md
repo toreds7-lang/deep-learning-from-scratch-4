@@ -83,7 +83,7 @@ python -m unittest discover study/tests       # 서버 테스트 (가짜 Claude 
 
 튜터의 말투와 규칙은 `study/prompts/*.md`에서 바꿉니다. 레슨을 고친 뒤에는 프로그램을 다시 켜야 합니다.
 
-실행 기록을 다시 만들 때만 별도의 Python 환경이 필요합니다. DeZero가 NumPy 1.24 이상에서 오류를 내므로 버전을 고정했습니다.
+실행 기록을 다시 만들 때만 별도의 Python 환경이 필요합니다. 다시 만들어도 같은 결과가 나오도록 버전을 고정했습니다.
 
 ```
 pip install -r study/tools/requirements-record.txt

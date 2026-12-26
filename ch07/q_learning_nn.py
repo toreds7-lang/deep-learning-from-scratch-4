@@ -1,11 +1,22 @@
+"""[보충] 7.4절 신경망으로 구현한 Q 러닝
+
+6장에서는 Q 함수를 표(딕셔너리)로 저장했습니다. 이제 상태를 넣으면 네 행동의 Q 값이 나오는 신경망으로 바꿉니다.
+    6장: Q[state, action] += (target - Q[state, action]) * alpha
+    7장: target과 q의 평균 제곱 오차를 구해 역전파하고, 옵티마이저로 갱신
+표에서는 한 칸만 바뀌지만, 신경망은 매개변수를 함께 쓰므로 다른 상태의 값도 같이 바뀝니다.
+
+예측해 보기: 에피소드별 손실 그래프는 매끈하게 내려갈까요, 튀면서 내려갈까요?
+"""
 import os, sys; sys.path.append(os.path.join(os.path.dirname(__file__), '..'))  # for importing the parent dirs
 import matplotlib.pyplot as plt
 import numpy as np
+np.int = int  # [변경] NumPy 1.24부터 없어진 이름. DeZero가 임포트될 때 필요함
 from dezero import Model
 from dezero import optimizers
 import dezero.functions as F
 import dezero.layers as L
 from common.gridworld import GridWorld
+from common.check import check_q  # [보충] 정답과 비교하는 도구
 
 
 def one_hot(state):
@@ -109,5 +120,8 @@ Q = {}
 for state in env.states():
     for action in env.action_space:
         q = agent.qnet(one_hot(state))[:, action]
-        Q[state, action] = float(q.data)
+        Q[state, action] = float(q.data[0])  # [변경] 책: float(q.data) - 새 NumPy는 원소를 꺼내야 변환됨
+
+# [보충] 정답과 비교. 신경망은 거의 가 보지 않은 칸 (1, 3), (2, 3)에도 그럴듯한 숫자를 내놓으므로 조심해서 봐야 함
+check_q(Q, env, agent.gamma)
 env.render_q(Q)

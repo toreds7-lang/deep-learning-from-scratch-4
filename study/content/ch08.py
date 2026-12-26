@@ -2,8 +2,8 @@ from .dsl import *
 
 D = "ch08_dqn.html"
 
-TORCH_NOTE = ("이 파일은 예전 gym API(reset()이 상태만, step()이 4개를 반환) 기준입니다. "
-              "gym 0.26 이상에서는 ch08·ch09 파일처럼 state = env.reset()[0], terminated | truncated 형태로 바꿔야 실행됩니다.")
+TORCH_NOTE = ("책의 원래 코드는 예전 gym 기준이라 요즘 패키지에서 실행되지 않습니다. "
+              "이 파일은 ch08·ch09 파일처럼 gymnasium에 맞게 고친 것이고, 고친 줄에는 [변경] 표시가 있습니다.")
 
 LESSONS = [
     lesson(
@@ -26,7 +26,7 @@ LESSONS = [
               quiz("카트 폴 상태를 Q 테이블로 다루기 어려운 이유는?", ["행동이 많아서", "상태가 연속값이라 칸을 나눌 수 없어서", "보상이 음수라서", "에피소드가 짧아서"], 1, "그래서 신경망이 필요합니다.")],
         predict="무작위로 행동하면 막대는 평균 몇 걸음쯤 버틸까요?",
         trace=trace(seg("처음 몇 걸음", "state = env.reset()[0]", None, 26)),
-        recorded=("08_dqn.ipynb", 3),
+        recorded=("08_dqn.ipynb", "ch08/gym_play.py"),
         ask=["reset()[0]에서 [0]은 왜 필요해?"],
     ),
     lesson(
@@ -50,7 +50,7 @@ LESSONS = [
               quiz("경험 재생을 쓸 수 있는 알고리즘은?", ["온-정책 SARSA", "오프-정책인 Q 러닝", "둘 다 안 된다", "REINFORCE"], 1, "버퍼의 경험은 과거의 정책이 만든 것이므로 오프-정책이어야 합니다.")],
         predict="다섯 개의 print가 출력할 형상을 차례로 적어 보세요.",
         trace=trace(seg("전이를 버퍼에 넣기", "action = 0", None, 18), seg("미니배치 꺼내기", "data = random.sample(", None, 12), hide=["data"]),
-        recorded=("08_dqn.ipynb", 5),
+        recorded=("08_dqn.ipynb", "ch08/replay_buffer.py"),
         ask=["왜 상관이 있는 데이터로 학습하면 안 좋아?"],
     ),
     lesson(
@@ -88,15 +88,15 @@ LESSONS = [
         trace=trace(seg("첫 미니배치 학습", "= self.replay_buffer.get_batch()", None, 26), hide=["data", "state", "next_state", "qs", "next_qs"],
                     live={"loss = F.mean_squared_error(q, target)": r"L = \tfrac{1}{32}\sum(q - T)^2 = «loss.data»",
                           "target = reward + (1 - done)": r"T_0 = «reward[0]» + (1-«done[0]»)\times«self.gamma»\times«next_q.data[0]» = «target.data[0]»"}),
-        recorded=("08_dqn.ipynb", 7),
+        recorded=("08_dqn.ipynb", "ch08/dqn.py"),
         ask=["DQN의 세 가지 기술을 각각 빼면 무슨 일이 생겨?", "done 마스크가 없으면 왜 쓰러지는 상태의 Q가 높아져?"],
     ),
     lesson(
         "torch/dqn", "PyTorch 버전: DQN", "pytorch/dqn.py", D, [12, 13],
         "DeZero 코드와 나란히 읽으며 PyTorch의 관용구를 익힌다.",
         equations=[eq("tgt", "TD 목표", r"[[t|T]] = R_t + (1-\text{done})\gamma\,[[max|\max_a Q(S_{t+1},a;\theta')]]", {"t": T("목표", "target = reward + (1 - done) * self.gamma * next_q"), "max": T("max(1)은 (값, 위치) 튜플을 돌려주므로 [0]", "next_q = next_qs.max(1)[0]", "next_qs = self.qnet_target(next_state)")})],
-        caution=TORCH_NOTE + " 또 next_q.detach()는 결과를 대입하지 않아 실제로는 효과가 없습니다(next_q = next_q.detach() 또는 with torch.no_grad()가 올바른 사용). "
-                             "np.long은 numpy 1.24부터 제거되었으니 np.int64로 바꾸세요.",
+        caution=TORCH_NOTE + " 책의 원래 코드는 next_q.detach()의 결과를 다시 대입하지 않아 아무 효과가 없었습니다. "
+                             "next_q = next_q.detach()로 쓰거나 with torch.no_grad()로 감싸야 합니다.",
         flow=flow([
             N("b", "start", "버퍼에 추가", "self.replay_buffer.add("),
             N("m", "proc", "미니배치 → torch.tensor", ("state = torch.tensor(np.stack([x[0]", "done = torch.tensor(")),
@@ -111,6 +111,6 @@ LESSONS = [
         quiz=[quiz("x.detach()만 쓰고 결과를 대입하지 않으면?", ["x가 그래프에서 분리된다", "아무 효과도 없다", "오류가 난다", "x가 0이 된다"], 1, "detach()는 새 텐서를 반환합니다. DeZero의 unchain()은 제자리에서 끊는다는 점이 다릅니다."),
               quiz("DeZero의 L.Linear(128)과 달리 nn.Linear(4, 128)에 4가 필요한 이유는?", ["더 빨라서", "PyTorch의 nn.Linear는 입력 크기를 미리 알아야 가중치를 만들기 때문에", "행동이 4개라서", "배치 크기라서"], 1, "DeZero는 첫 순전파 때 입력 크기를 보고 가중치를 만듭니다.")],
         predict="DeZero 버전과 학습 곡선이 비슷할까요?",
-        ask=["DeZero와 PyTorch 코드 대응표를 만들어 줘", "detach 버그가 이 코드에서는 왜 큰 문제가 되지 않아?"],
+        ask=["DeZero와 PyTorch 코드 대응표를 만들어 줘", "이 코드에서는 next_q.detach()를 빼먹어도 왜 큰 문제가 되지 않아?"],
     ),
 ]

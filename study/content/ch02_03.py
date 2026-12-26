@@ -70,7 +70,7 @@ CH02 = [
         trace=trace(seg("첫 에피소드가 끝난 뒤 거꾸로 계산", "G = 0", None, 36), hide=["data"], grid=("v", "self.V"),
                     live={"G = self.gamma * G + reward": r"G = «self.gamma»\times «<G» + («reward») = «G»",
                           "self.V[state] += (G - self.V[state])": r"V = «<self.V[state]» + \tfrac{1}{«self.cnts[state]»}(«G» - «<self.V[state]») = «self.V[state]»"}),
-        recorded=("05_montecarlo.ipynb", 5),
+        recorded=("05_montecarlo.ipynb", "ch05/mc_eval.py"),
         ask=["할인율을 이자율에 비유해서 설명해 줘", "두 칸 그리드 월드의 최적 정책은 왜 μ₂야?"],
     ),
 ]
@@ -113,7 +113,7 @@ CH03 = [
         trace=trace(seg("처음 3번 갱신", "while True:", None, 27),
                     live={"new_V['L1'] = 0.5": r"0.5(-1 + 0.9\times «<V['L1']») + 0.5(1 + 0.9\times «<V['L2']») = «new_V['L1']»",
                           "new_V['L2'] = 0.5": r"0.5(0 + 0.9\times «<V['L1']») + 0.5(-1 + 0.9\times «<V['L2']») = «new_V['L2']»"}),
-        recorded=("04_dynamic_programming.ipynb", 3),
+        recorded=("04_dynamic_programming.ipynb", "ch04/dp.py"),
         ask=["벨만 방정식 유도를 한 줄씩 따라가고 싶어", "연립방정식을 손으로 풀어서 −2.25를 확인해 줘"],
     ),
     lesson(
@@ -148,7 +148,7 @@ CH03 = [
         trace=trace(seg("첫 스윕: 사과 옆 칸", "for action in env.actions():", "state == (0, 2)", 26), grid=("v", "V"), hide=["env", "old_V"],
                     live={"value = r + gamma * V[next_state]": r"«r» + «gamma»\times «V[next_state]» = «value»",
                           "V[state] = max(action_values)": r"V(s) = \max\{«', '.join('%.2f' % x for x in action_values)»\} = «V[state]»"}),
-        recorded=("04_dynamic_programming.ipynb", 13),
+        recorded=("04_dynamic_programming.ipynb", "ch04/value_iter.py"),
         ask=["max와 argmax는 각각 무엇을 돌려줘?", "v*와 q*의 관계를 설명해 줘"],
     ),
 ]

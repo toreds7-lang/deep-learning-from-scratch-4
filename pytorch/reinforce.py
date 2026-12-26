@@ -1,5 +1,6 @@
 import numpy as np
-import gym
+import gymnasium as gym  # [변경] 책: import gym (Gym의 후속 패키지)
+gym.logger.min_level = gym.logger.ERROR  # 'CartPole-v0은 옛 버전'이라는 경고를 숨김
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -58,13 +59,14 @@ agent = Agent()
 reward_history = []
 
 for episode in range(3000):
-    state = env.reset()
+    state = env.reset()[0]  # [변경] 상태와 부가 정보를 함께 돌려줌
     done = False
     sum_reward = 0
 
     while not done:
         action, prob = agent.get_action(state)
-        next_state, reward, done, info = env.step(action)
+        next_state, reward, terminated, truncated, info = env.step(action)  # [변경] done이 둘로 나뉨
+        done = terminated | truncated  # [변경]
 
         agent.add(reward, prob)
         state = next_state

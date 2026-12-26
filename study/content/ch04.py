@@ -39,7 +39,7 @@ LESSONS = [
                     live={"new_V['L1'] = 0.5": r"0.5(-1 + 0.9\times «<V['L1']») + 0.5(1 + 0.9\times «<V['L2']») = «new_V['L1']»",
                           "new_V['L2'] = 0.5": r"0.5(0 + 0.9\times «<V['L1']») + 0.5(-1 + 0.9\times «<V['L2']») = «new_V['L2']»",
                           "delta = max(delta": r"\delta = «delta»"}),
-        recorded=("04_dynamic_programming.ipynb", 3),
+        recorded=("04_dynamic_programming.ipynb", "ch04/dp.py"),
         ask=["왜 반복하면 반드시 수렴해? (축소 사상)"],
     ),
     lesson(
@@ -62,7 +62,7 @@ LESSONS = [
         trace=trace(seg("처음 3번 갱신", "while True:", None, 27),
                     live={"t = 0.5 * (-1": r"t = 0.5(-1 + 0.9\times «V['L1']») + 0.5(1 + 0.9\times «V['L2']») = «t»",
                           "t = 0.5 * (0": r"t = 0.5(0 + 0.9\times «V['L1']») + 0.5(-1 + 0.9\times «V['L2']») = «t»"}),
-        recorded=("04_dynamic_programming.ipynb", 5),
+        recorded=("04_dynamic_programming.ipynb", "ch04/dp_inplace.py"),
         ask=["상태를 도는 순서가 수렴 속도에 영향을 줘?"],
     ),
     lesson(
@@ -84,7 +84,7 @@ LESSONS = [
         quiz=[quiz("states()가 return 대신 yield를 쓰는 효과는?", ["더 정확하다", "for 문에서 상태를 하나씩 꺼내 쓰는 제너레이터가 된다", "상태를 섞는다", "벽을 제외한다"], 1, "호출할 때마다 좌표 하나를 내어 줍니다. 벽 (1,1)도 포함된다는 점에 주의하세요."),
               quiz("폭탄 칸 (1, 3)에 들어가면 에피소드는?", ["끝난다", "끝나지 않는다", "처음으로 돌아간다", "오류가 난다"], 1, "done은 목표 (0,3)일 때만 참입니다. 폭탄은 −1 보상만 줍니다.")],
         predict="env.states()를 list로 바꾸면 원소는 몇 개이고 순서는 어떻게 될까요?",
-        recorded=("04_dynamic_programming.ipynb", 7),
+        recorded=("04_dynamic_programming.ipynb", "ch04/gridworld.py"),
         ask=["reward_map에 None이 들어 있는 이유는?"],
     ),
     lesson(
@@ -120,7 +120,7 @@ LESSONS = [
                     grid=("v", "V"), hide=["env", "pi", "old_V"],
                     live={"new_V += action_prob": r"\text{new\_V} = «<new_V» + «action_prob»\{«r» + «gamma»\times(«V[next_state]»)\} = «new_V»",
                           "V[state] = new_V": r"V(s) \leftarrow «new_V»"}),
-        recorded=("04_dynamic_programming.ipynb", 9),
+        recorded=("04_dynamic_programming.ipynb", "ch04/policy_eval.py"),
         ask=["defaultdict를 쓰는 이유는?", "벽 칸도 값이 계산되는데 괜찮아?"],
     ),
     lesson(
@@ -158,7 +158,7 @@ LESSONS = [
                     seg("바깥 반복: 평가 ↔ 개선", "V = policy_eval(pi, V, env, gamma, threshold)", None, 8),
                     grid=("v", "V"), hide=["env", "pi", "new_pi"],
                     live={"value = r + gamma * V[next_state]": r"«r» + «gamma»\times(«V[next_state]») = «value»"}),
-        recorded=("04_dynamic_programming.ipynb", 11),
+        recorded=("04_dynamic_programming.ipynb", "ch04/policy_iter.py"),
         ask=["일반화한 정책 반복(GPI)이 뭐야?"],
     ),
     lesson(
@@ -192,7 +192,7 @@ LESSONS = [
                     seg("두 번째 스윕: (1,2)", "for action in env.actions():", "state == (1, 2) and V[(0, 1)] > 0", 26), grid=("v", "V"), hide=["env", "old_V", "pi"],
                     live={"value = r + gamma * V[next_state]": r"«r» + «gamma»\times(«V[next_state]») = «value»",
                           "V[state] = max(action_values)": r"V(s) = \max\{«', '.join('%.2f' % x for x in action_values)»\} = «V[state]»"}),
-        recorded=("04_dynamic_programming.ipynb", 13),
+        recorded=("04_dynamic_programming.ipynb", "ch04/value_iter.py"),
         ask=["정책 반복법과 가치 반복법 중 언제 무엇을 써?"],
     ),
 ]

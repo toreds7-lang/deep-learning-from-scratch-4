@@ -110,7 +110,7 @@ class Renderer:
                 for action in action_space:
                     state = (y, x)
                     r = self.reward_map[y, x]
-                    if r != 0 and r is not None:
+                    if r != 0 and r is not None and action == 0:  # [변경] 행동마다 되풀이해 글자가 네 번 겹치던 것을 한 번만 그림
                         txt = 'R ' + str(r)
                         if state == self.goal_state:
                             txt = txt + ' (GOAL)'
@@ -135,8 +135,6 @@ class Renderer:
                     }
                     if state == self.wall_state:
                         ax.add_patch(plt.Rectangle((tx, ty), 1, 1, fc=(0.4, 0.4, 0.4, 1.)))
-                    elif state in self.goal_state:
-                        ax.add_patch(plt.Rectangle((tx, ty), 1, 1, fc=(0., 1., 0., 1.)))
                     else:
 
                         tq = q[(state, action)]

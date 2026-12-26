@@ -1,9 +1,20 @@
+"""[보충] 6.3절 오프-정책 SARSA
+
+행동 정책 b(ε-탐욕)로 움직이면서 대상 정책 pi(탐욕)를 배웁니다.
+다음 행동 A'를 b가 골랐으므로 가중치 ρ = pi(A'|S') / b(A'|S')로 보정합니다(식 6.13).
+ρ가 가질 수 있는 값은 거의 둘뿐입니다.
+- 다음 행동이 탐욕 행동이면 1 / 0.925 = 1.081. 목표를 조금 부풀립니다.
+- 다음 행동이 탐색 행동이면 0. 목표가 통째로 0이 되어 Q가 한 번에 뚝 떨어집니다.
+
+예측해 보기: 온-정책 SARSA보다 Q 값이 고를까요, 들쭉날쭉할까요?
+"""
 if '__file__' in globals():
     import os, sys
     sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from collections import defaultdict, deque
 import numpy as np
 from common.gridworld import GridWorld
+from common.check import check_q  # [보충] 정답과 비교하는 도구
 from common.utils import greedy_probs
 
 
@@ -71,6 +82,9 @@ for episode in range(episodes):
             agent.update(next_state, None, None, None)
             break
         state = next_state
+
+# [보충] 정답과 비교. ρ 때문에 실행할 때마다 크게 다름: 20번 실행했을 때 시작 칸의 최대 Q가 0.05~0.90이었음(정답 0.656)
+check_q(agent.Q, env, agent.gamma)
 
 # [그림 6-9] 오프-정책 SARSA로 얻은 결과
 env.render_q(agent.Q)

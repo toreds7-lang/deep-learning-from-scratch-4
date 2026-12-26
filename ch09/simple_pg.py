@@ -1,8 +1,21 @@
+"""[보충] 9.1절 가장 간단한 정책 경사법
+
+정책 자체를 신경망으로 만들고 직접 학습합니다. 신경망의 출력은 Q 값이 아니라 행동의 확률입니다.
+9장의 세 파일은 손실이 모두 '-log(행동의 확률) × 가중치'이고, 가중치만 다릅니다.
+- simple_pg.py    : G(τ)               에피소드 전체의 점수를 모든 행동에 똑같이 줌 (식 9.2)
+- reinforce.py    : G_t                그 행동을 한 뒤에 받은 점수만 줌 (식 9.3)
+- actor_critic.py : R + γV(S') - V(S)  예상보다 얼마나 좋았는지를 줌 (식 9.6)
+학습에는 1~2분 걸립니다.
+
+예측해 보기: 총 보상 그래프는 DQN과 비교해 매끈할까요, 출렁일까요?
+"""
 if '__file__' in globals():
     import os, sys
     sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 import numpy as np
-import gym
+np.int = int  # [변경] NumPy 1.24부터 없어진 이름. DeZero가 임포트될 때 필요함
+import gymnasium as gym  # [변경] 책: import gym (Gym의 후속 패키지)
+gym.logger.min_level = gym.logger.ERROR  # [보충] 'CartPole-v0은 옛 버전'이라는 경고를 숨김
 from dezero import Model
 from dezero import optimizers
 import dezero.functions as F
@@ -84,6 +97,10 @@ for episode in range(episodes):
         print("episode :{}, total reward : {:.1f}".format(episode, total_reward))
 
 
+# [보충] 에피소드 1000개마다의 평균
+for start in range(0, episodes, 1000):
+    print(f'에피소드 {start:4d}~{start + 999:4d}의 평균: {np.mean(reward_history[start:start + 1000]):.1f}')
+
 # [그림 9-2] 에피소드별 보상 합계 추이
 from common.utils import plot_total_reward
-plot_total_reward(reward_history)
+plot_total_reward(reward_history, window=100)  # [변경] 최근 100개의 평균도 함께 그림

@@ -1,7 +1,17 @@
+"""[보충] 6.4절 Q 러닝
+
+다음 행동을 샘플링하지 않고, 다음 상태에서 Q가 가장 큰 값을 씁니다(식 6.14).
+    Q(S, A) += α { R + γ max_a Q(S', a) - Q(S, A) }
+다음 행동이 무엇이든 목표가 같으므로 중요도 샘플링(ρ) 없이도 오프-정책으로 배울 수 있습니다.
+SARSA는 벨만 방정식, Q 러닝은 벨만 최적 방정식(4장의 가치 반복법)에 바탕을 둡니다.
+
+예측해 보기: 시작 칸에서 목표까지 5걸음이고 할인율은 0.9입니다. 시작 칸 (2, 0)의 최대 Q 값은 얼마가 될까요?
+"""
 import os, sys; sys.path.append(os.path.join(os.path.dirname(__file__), '..'))  # for importing the parent dirs
 from collections import defaultdict
 import numpy as np
 from common.gridworld import GridWorld
+from common.check import check_q  # [보충] 정답과 비교하는 도구
 from common.utils import greedy_probs
 
 
@@ -54,6 +64,9 @@ for episode in range(episodes):
         if done:
             break
         state = next_state
+
+# [보충] 정답과 비교. 이 환경에는 무작위성이 없어서 α가 0.8로 커도 정확히 수렴함
+check_q(agent.Q, env, agent.gamma)
 
 # [그림 6-15] Q 러닝으로 얻은 Q 함수와 정책
 env.render_q(agent.Q)

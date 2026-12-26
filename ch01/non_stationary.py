@@ -1,3 +1,11 @@
+"""[보충] 1.5절 비정상 문제
+
+승률이 플레이할 때마다 조금씩 변합니다. 오래전 보상은 지금 상황을 잘 알려 주지 못합니다.
+- 표본 평균: 갱신 폭이 1/n. 모든 보상을 똑같이 반영합니다.
+- 고정값 α(식 1.6): 갱신 폭이 언제나 α. 오래된 보상일수록 (1 - α)배씩 덜 반영합니다(지수 이동 평균).
+
+예측해 보기: 어느 쪽 곡선이 위에 있을까요? 차이는 언제부터 벌어질까요?
+"""
 import numpy as np
 import matplotlib.pyplot as plt
 from bandit import Agent
@@ -64,6 +72,11 @@ for agent_type in agent_types:
 
     avg_rates = np.average(all_rates, axis=0)
     results[agent_type] = avg_rates
+
+# [보충] 두 곡선을 숫자로 비교. 처음에는 비슷하다가 1/n이 작아질수록 표본 평균이 변화를 따라가지 못함
+for step in [10, 100, 1000]:
+    avg, const = [results[agent_type][step - 1] for agent_type in agent_types]
+    print(f'{step:4d}단계   표본 평균: {avg:.3f}   고정값 α: {const:.3f}   차이: {const - avg:+.3f}')
 
 # [그림 1-20] 표본 평균과 고정값 α에 의한 갱신 비교
 plt.figure()

@@ -2,7 +2,8 @@ import copy
 from collections import deque
 import random
 import numpy as np
-import gym
+import gymnasium as gym  # [변경] 책: import gym (Gym의 후속 패키지)
+gym.logger.min_level = gym.logger.ERROR  # 'CartPole-v0은 옛 버전'이라는 경고를 숨김
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -25,7 +26,7 @@ class ReplayBuffer:
         data = random.sample(self.buffer, self.batch_size)
 
         state = torch.tensor(np.stack([x[0] for x in data]))
-        action = torch.tensor(np.array([x[1] for x in data]).astype(np.long))
+        action = torch.tensor(np.array([x[1] for x in data]).astype(np.int64))  # [변경] 책: np.long
         reward = torch.tensor(np.array([x[2] for x in data]).astype(np.float32))
         next_state = torch.tensor(np.stack([x[3] for x in data]))
         done = torch.tensor(np.array([x[4] for x in data]).astype(np.int32))
@@ -80,7 +81,7 @@ class DQNAgent:
         next_qs = self.qnet_target(next_state)
         next_q = next_qs.max(1)[0]
 
-        next_q.detach()
+        next_q = next_q.detach()  # [변경] detach()는 새 텐서를 돌려주므로 다시 대입
         target = reward + (1 - done) * self.gamma * next_q
 
         loss_fn = nn.MSELoss()
@@ -101,13 +102,14 @@ agent = DQNAgent()
 reward_history = []
 
 for episode in range(episodes):
-    state = env.reset()
+    state = env.reset()[0]  # [변경] 상태와 부가 정보를 함께 돌려줌
     done = False
     total_reward = 0
 
     while not done:
         action = agent.get_action(state)
-        next_state, reward, done, info = env.step(action)
+        next_state, reward, terminated, truncated, info = env.step(action)  # [변경] done이 둘로 나뉨
+        done = terminated | truncated  # [변경]
 
         agent.update(state, action, reward, next_state, done)
         state = next_state

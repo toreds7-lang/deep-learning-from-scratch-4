@@ -1,3 +1,11 @@
+"""[보충] 1.4절 밴디트 알고리즘 (ε-탐욕 정책)
+
+지금까지 가장 좋아 보이는 기계만 고르면(활용) 진짜 좋은 기계를 놓칠 수 있습니다.
+그래서 확률 ε으로는 아무 기계나 골라 봅니다(탐색).
+
+예측해 보기: 1000번 플레이하면 총 보상은 몇 점쯤일까요? 승률 그래프는 처음과 끝이 어떻게 다를까요?
+실행할 때마다 기계의 승률을 새로 정하므로 결과가 달라집니다. 여러 번 실행해 보세요.
+"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -52,6 +60,13 @@ if __name__ == '__main__':
         rates.append(total_reward / (step + 1))  # 현재까지의 승률 저장
 
     print(total_reward)
+
+    # [보충] 에이전트의 추정치와 진짜 승률 비교(진짜 승률은 에이전트가 볼 수 없는 값)
+    print('기계  진짜 승률  추정 가치  플레이 횟수')
+    for arm, true_rate in enumerate(bandit.rates):
+        best = '  <- 가장 좋은 기계' if arm == np.argmax(bandit.rates) else ''
+        print(f'{arm:3d} {true_rate:9.2f} {agent.Qs[arm]:10.2f} {agent.ns[arm]:10.0f}{best}')
+    # 적게 플레이한 기계의 추정치는 부정확함. 목표는 모든 승률을 아는 것이 아니라 좋은 기계를 찾아 많이 쓰는 것
 
     # [그림 1-12] 단계별 보상 총합
     plt.ylabel('Total reward')

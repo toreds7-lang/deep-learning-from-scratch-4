@@ -2,7 +2,8 @@ if '__file__' in globals():
     import os, sys
     sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 import numpy as np
-import gym
+import gymnasium as gym  # [변경] 책: import gym (Gym의 후속 패키지)
+gym.logger.min_level = gym.logger.ERROR  # 'CartPole-v0은 옛 버전'이라는 경고를 숨김
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -61,7 +62,7 @@ class Agent:
         next_state = torch.tensor(next_state[np.newaxis, :])
 
         target = reward + self.gamma * self.v(next_state) * (1 - done)
-        target.detach()
+        target = target.detach()  # [변경] 목표를 상수로 취급하기 위해 기울기를 끊음
         v = self.v(state)
         loss_fn = nn.MSELoss()
         loss_v = loss_fn(v, target)
@@ -82,13 +83,14 @@ agent = Agent()
 reward_history = []
 
 for episode in range(2000):
-    state = env.reset()
+    state = env.reset()[0]  # [변경] 상태와 부가 정보를 함께 돌려줌
     done = False
     total_reward = 0
 
     while not done:
         action, prob = agent.get_action(state)
-        next_state, reward, done, info = env.step(action)
+        next_state, reward, terminated, truncated, info = env.step(action)  # [변경] done이 둘로 나뉨
+        done = terminated | truncated  # [변경]
 
         agent.update(state, prob, reward, next_state, done)
 

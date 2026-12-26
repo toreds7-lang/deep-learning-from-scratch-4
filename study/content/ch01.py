@@ -39,7 +39,7 @@ LESSONS = [
         experiments=[exp("시드를 바꾸면?", [("np.random.seed(0)  # 시드 고정", "np.random.seed(7)  # 시드 변경")], "두 구현의 출력이 여전히 같은지 (시드가 서로 다르면?)")],
         trace=trace(seg("증분 구현 10걸음", "Q = 0", None, 45), hide=["rewards"],
                     live={"Q = Q + (reward - Q) / n": r"Q_{«n»} = «<Q» + \tfrac{1}{«n»}(«reward» - «<Q») = «Q»"}),
-        recorded=("01_bandit.ipynb", 1),
+        recorded=("01_bandit.ipynb", "ch01/avg.py"),
         ask=["1/n이 왜 학습률 역할을 해?", "이 식이 뒤의 Q 러닝 갱신식과 어떻게 닮았어?"],
     ),
     lesson(
@@ -89,7 +89,7 @@ LESSONS = [
                     seg("탐색이 일어나는 순간", "return np.random.randint(0, len(self.Qs))", "self.ns.sum() > 30", 14),
                     hide=["total_rewards", "rates", "plt"],
                     live={"self.Qs[action] += (reward": r"Q(«action») = «<self.Qs[action]» + \tfrac{1}{«self.ns[action]»}(«reward» - «<self.Qs[action]») = «self.Qs[action]»"}),
-        recorded=("01_bandit.ipynb", 3),
+        recorded=("01_bandit.ipynb", "ch01/bandit.py"),
         ask=["탐색과 활용을 음식점 고르기에 비유해 줘", "argmax가 동점이면 어떻게 돼?"],
     ),
     lesson(
@@ -116,7 +116,7 @@ LESSONS = [
         predict="평균 승률 곡선은 한 번의 실험 곡선과 어떻게 다를까요? 1000단계에서 몇쯤일까요?",
         experiments=[exp("10번만 평균", [("runs = 200", "runs = 10")], "곡선이 얼마나 거칠어지는지")],
         trace=trace(seg("바깥·안쪽 반복문", "for run in range(runs):", None, 30), hide=["all_rates", "rates"]),
-        recorded=("01_bandit.ipynb", 5),
+        recorded=("01_bandit.ipynb", "ch01/bandit_avg.py"),
         ask=["왜 최종 승률이 0.9까지 가지 못해?"],
     ),
     lesson(
@@ -157,7 +157,7 @@ LESSONS = [
                      exp("환경 변화 없음(정상 문제)", [("self.rates += 0.1 *", "self.rates += 0.0 *")], "이번에는 어느 쪽이 유리한지")],
         trace=trace(seg("AlphaAgent 첫 걸음들", "agent = AlphaAgent(epsilon, alpha)", None, 34), hide=["all_rates", "rates", "results", "avg_rates", "agent_types"],
                     live={"self.Qs[action] += (reward - self.Qs[action]) * self.alpha": r"Q(«action») = «<self.Qs[action]» + «self.alpha»\,(«reward» - «<self.Qs[action]») = «self.Qs[action]»"}),
-        recorded=("01_bandit.ipynb", 7),
+        recorded=("01_bandit.ipynb", "ch01/non_stationary.py"),
         ask=["지수 이동 평균 식을 단계별로 유도해 줘", "승률이 1을 넘거나 음수가 되어도 괜찮아?"],
     ),
 ]

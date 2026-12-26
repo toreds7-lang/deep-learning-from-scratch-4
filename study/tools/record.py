@@ -6,7 +6,7 @@
     python study/tools/record.py trace [레슨id ...]  한 걸음씩 재생용 기록
     python study/tools/record.py run   [파일 ...]    원본·실험을 끝까지 실행한 결과
 
-필요한 환경: study/tools/requirements-record.txt (DeZero 때문에 numpy<1.24)
+필요한 환경: study/tools/requirements-record.txt
 """
 import ast
 import base64
@@ -62,8 +62,8 @@ def prepare(target_dir):
     np.random.seed(0)
     random.seed(0)
     try:
-        import gym
-        gym.logger.set_level(40)
+        import gymnasium as gym
+        gym.logger.min_level = gym.logger.ERROR
         make = gym.make
 
         def seeded_make(name, **kw):
@@ -434,11 +434,13 @@ def do_notebooks():
     for l in content.LESSONS.values():
         if not l["recorded"]:
             continue
-        nb, idx = l["recorded"]
-        cell = json.loads((ROOT / "notebooks" / nb).read_text(encoding="utf-8"))["cells"][idx]
-        assert cell["cell_type"] == "code", (l["id"], nb, idx)
-        text, figs = "", []
-        for o in cell.get("outputs", []):
+        nb, book = l["recorded"]
+        # 책의 파일 하나가 여러 셀로 나뉘어 있으므로, 셀 태그(["book", 파일 이름])로 찾아 출력을 모은다.
+        cells = json.loads((ROOT / "notebooks" / nb).read_text(encoding="utf-8"))["cells"]
+        found = [i for i, c in enumerate(cells) if book in c["metadata"].get("tags", [])]
+        assert found, (l["id"], nb, book)
+        idx, text, figs = found[0], "", []
+        for o in [o for i in found for o in cells[i].get("outputs", [])]:
             if o["output_type"] == "stream":
                 text += "".join(o["text"])
             elif "image/png" in o.get("data", {}):

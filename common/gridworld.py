@@ -1,3 +1,14 @@
+"""3x4 그리드 월드 환경 (4.2.1절). 4~7장에서 사용합니다.
+
+      열 0     1     2     3
+행 0  [    ][    ][    ][ +1 ]   (0, 3) = 목표. 들어가면 보상 +1, 에피소드 종료
+행 1  [    ][ 벽 ][    ][ -1 ]   (1, 3) = 폭탄. 들어갈 때마다 보상 -1 (끝나지는 않음)
+행 2  [시작][    ][    ][    ]   (2, 0) = 시작
+
+[보충] 메서드는 두 종류입니다.
+- next_state(), reward(): 실제로 움직이지 않고 '만약 이 행동을 하면?'을 물어봄 → 환경의 규칙을 아는 4장에서 사용
+- reset(), step()       : 실제로 한 걸음 움직임 → 규칙을 모르는 5~7장에서 사용
+"""
 import numpy as np
 import common.gridworld_render as render_helper
 
@@ -57,14 +68,14 @@ class GridWorld:
 
         return next_state  # 다음 상태 반환
 
-    def reward(self, state, action, next_state):
+    def reward(self, state, action, next_state):  # 보상은 도착한 칸(next_state)으로 정해짐
         return self.reward_map[next_state]
 
     def reset(self):
         self.agent_state = self.start_state
         return self.agent_state
 
-    def step(self, action):
+    def step(self, action):  # 에이전트를 실제로 한 걸음 움직임
         state = self.agent_state
         next_state = self.next_state(state, action)
         reward = self.reward(state, action, next_state)

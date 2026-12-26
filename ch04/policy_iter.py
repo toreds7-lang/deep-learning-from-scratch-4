@@ -1,3 +1,11 @@
+"""[보충] 4.4절 정책 반복법
+
+평가: 지금 정책의 가치 함수를 구한다(policy_eval).
+개선: 각 칸에서 '보상 + γ × 다음 칸의 가치'가 가장 큰 행동을 고른다(greedy_policy, 식 4.8).
+둘을 정책이 더 이상 바뀌지 않을 때까지 되풀이합니다.
+
+예측해 보기: 최적 정책에 닿을 때까지 평가를 몇 번이나 할까요? 그림이 평가 횟수만큼 나옵니다(창을 닫으면 다음 그림).
+"""
 if '__file__' in globals():
     import os, sys
     sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -58,3 +66,10 @@ if __name__ == '__main__':
     env = GridWorld()
     gamma = 0.9
     pi = policy_iter(env, gamma)
+
+    # [보충] 찾은 정책을 시작 칸부터 따라가기
+    state, path = env.start_state, [env.start_state]
+    while state != env.goal_state:
+        state = env.next_state(state, argmax(pi[state]))
+        path.append(state)
+    print(' -> '.join(map(str, path)), f'({len(path) - 1}걸음)')

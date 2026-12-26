@@ -26,7 +26,7 @@ LESSONS = [
         predict="1000번째에 출력되는 값은 얼마쯤일까요? 처음 10개는 얼마나 흔들릴까요?",
         experiments=[exp("주사위 3개", [("def sample(dices=2):", "def sample(dices=3):")], "수렴하는 값")],
         trace=trace(seg("처음 몇 번의 샘플", "V, n = 0, 0", None, 40), live={"V += (s - V) / n": r"V = «<V» + \tfrac{1}{«n»}(«s» - «<V») = «V»"}),
-        recorded=("05_montecarlo.ipynb", 3),
+        recorded=("05_montecarlo.ipynb", "ch05/dice.py"),
         ask=["큰 수의 법칙과 무슨 관계야?"],
     ),
     lesson(
@@ -64,7 +64,7 @@ LESSONS = [
                     seg("첫 에피소드가 끝난 뒤 거꾸로 계산", "G = 0", None, 36), grid=("v", "agent.V"), hide=["data", "action_probs"],
                     live={"G = self.gamma * G + reward": r"G = «self.gamma»\times(«<G») + («reward») = «G»",
                           "self.V[state] += (G": r"V(s) = «<self.V[state]» + \tfrac{1}{«self.cnts[state]»}(«G» - («<self.V[state]»)) = «self.V[state]»"}),
-        recorded=("05_montecarlo.ipynb", 5),
+        recorded=("05_montecarlo.ipynb", "ch05/mc_eval.py"),
         ask=["모든 상태를 시작점으로 하지 않아도 왜 괜찮아?", "같은 상태를 여러 번 방문하면 어떻게 돼?"],
     ),
     lesson(
@@ -120,7 +120,7 @@ LESSONS = [
         trace=trace(seg("첫 에피소드가 끝난 뒤 평가·개선", "G = 0", None, 44), grid=("q", "self.Q"), hide=["data", "action_probs", "actions", "probs", "Q", "qs"],
                     live={"G = self.gamma * G + reward": r"G = «self.gamma»\times(«<G») + («reward») = «G»",
                           "            self.Q[key] += (G - self.Q[key]) * self.alpha": r"Q = «<self.Q[key]» + «self.alpha»\{«G» - («<self.Q[key]»)\} = «self.Q[key]»"}),
-        recorded=("05_montecarlo.ipynb", 7),
+        recorded=("05_montecarlo.ipynb", "ch05/mc_control.py"),
         ask=["학습이 끝나도 ε이 남아 있으면 최적 정책이 아닌 것 아니야?"],
     ),
     lesson(
@@ -148,7 +148,7 @@ LESSONS = [
         experiments=[exp("b를 균등 분포로", [("b = np.array([0.2, 0.2, 0.6])  #b = np.array([1/3, 1/3, 1/3])", "b = np.array([1/3, 1/3, 1/3])")], "분산이 얼마나 커지는지")],
         trace=trace(seg("b에서 뽑아 보정하기", "b = np.array([0.2, 0.2, 0.6])", None, 34), hide=["samples", "idx"],
                     live={"rho = pi[i] / b[i]": r"\rho = \frac{«pi[i]»}{«b[i]»} = «rho»", "samples.append(rho * s)": r"\rho x = «rho»\times«s» = «rho * s»"}),
-        recorded=("05_montecarlo.ipynb", 9),
+        recorded=("05_montecarlo.ipynb", "ch05/importance_sampling.py"),
         ask=["ρ가 왜 필요한지 설문조사에 비유해 줘"],
     ),
     lesson(
@@ -182,7 +182,7 @@ LESSONS = [
         trace=trace(seg("첫 에피소드가 끝난 뒤", "G = 0", None, 44), grid=("q", "self.Q"), hide=["data"],
                     live={"G = self.gamma * rho * G + reward": r"G = «self.gamma»\times«<rho»\times(«<G») + («reward») = «G»",
                           "rho *= self.pi[state][action]": r"\rho = «<rho»\times\frac{«self.pi[state][action]»}{«self.b[state][action]»} = «rho»"}),
-        recorded=("05_montecarlo.ipynb", 11),
+        recorded=("05_montecarlo.ipynb", "ch05/mc_control_offpolicy.py"),
         ask=["ρ를 누적곱으로 두면 왜 수식과 어긋나는지 3걸음짜리 예로 보여 줘"],
     ),
 ]

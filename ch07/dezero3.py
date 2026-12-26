@@ -1,4 +1,12 @@
+"""[보충] 7.2절 선형 회귀
+
+데이터에 가장 잘 맞는 직선 y = Wx + b를 찾습니다. '잘 맞는다'는 것은 손실(평균 제곱 오차, 식 7.2)이 작다는 뜻입니다.
+학습의 네 단계는 신경망에서도 그대로입니다: 순전파 → cleargrad() → backward() → 매개변수 갱신
+
+예측해 보기: 데이터는 5 + 2x + (0~1 난수)로 만듭니다. W와 b는 각각 얼마가 될까요? 난수 부분에 주의하세요.
+"""
 import numpy as np
+np.int = int  # [변경] NumPy 1.24부터 없어진 이름. DeZero가 임포트될 때 필요함
 import matplotlib.pyplot as plt
 from dezero import Variable
 import dezero.functions as F
@@ -45,6 +53,12 @@ for i in range(iters):
 print('====')
 print('W =', W.data)
 print('b =', b.data)
+
+# [보충] 최소제곱법으로 계산한 정답과 비교. b가 5가 아니라 5.5에 가까운 이유는 0~1 난수의 평균이 0.5이기 때문
+A = np.hstack([x.data, np.ones_like(x.data)])
+best_W, best_b = np.linalg.lstsq(A, y.data[:, 0], rcond=None)[0]
+print(f'최소제곱법의 정답: W = {best_W:.3f}, b = {best_b:.3f}, '
+      f'손실 = {np.mean((A @ [best_W, best_b] - y.data[:, 0]) ** 2):.4f}')
 
 # [그림 7-9] 학습 후 모델
 plt.scatter(x.data, y.data, s=10)

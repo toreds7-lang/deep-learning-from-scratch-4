@@ -21,7 +21,7 @@ LESSONS = [
               quiz("numpy 배열을 Variable로 감싸는 이유는?", ["속도", "계산 과정을 기록해 backward()로 미분하려고", "메모리 절약", "출력 모양"], 1, "PyTorch의 Tensor(requires_grad)와 같은 역할입니다.")],
         predict="두 번의 print가 출력하는 값을 손으로 먼저 계산해 보세요.",
         trace=trace(seg("전체", "a = np.array([1, 2, 3])", None, 12)),
-        recorded=("07_neural_networks.ipynb", 3),
+        recorded=("07_neural_networks.ipynb", "ch07/dezero1.py"),
         ask=["이 코드를 PyTorch로 바꿔 줘"],
     ),
     lesson(
@@ -47,7 +47,7 @@ LESSONS = [
         experiments=[exp("학습률 10배", [("lr = 0.001     # 학습률", "lr = 0.01      # 학습률")], "수렴할까 발산할까"), exp("1000번만", [("iters = 10000", "iters = 1000")], "얼마나 덜 가는지")],
         trace=trace(seg("처음 4번의 갱신", "for i in range(iters):", None, 30),
                     live={"x0.data -= lr * x0.grad.data": r"x_0 = «<x0.data» - «lr»\times(«x0.grad.data») = «x0.data»", "x1.data -= lr * x1.grad.data": r"x_1 = «<x1.data» - «lr»\times(«x1.grad.data») = «x1.data»"}),
-        recorded=("07_neural_networks.ipynb", 5),
+        recorded=("07_neural_networks.ipynb", "ch07/dezero2.py"),
         ask=["∂y/∂x0를 손으로 구해서 첫 걸음의 값을 확인해 줘"],
     ),
     lesson(
@@ -74,7 +74,7 @@ LESSONS = [
         experiments=[exp("학습률 1.0", [("lr = 0.1\n", "lr = 1.0\n")], "손실이 줄어드는지 커지는지")],
         trace=trace(seg("처음 3번의 학습", "for i in range(iters):", None, 34), hide=["x", "y", "t"],
                     live={"W.data -= lr * W.grad.data": r"W = «<W.data» - «lr»\times(«W.grad.data») = «W.data»", "b.data -= lr * b.grad.data": r"b = «<b.data» - «lr»\times(«b.grad.data») = «b.data»"}),
-        recorded=("07_neural_networks.ipynb", 7),
+        recorded=("07_neural_networks.ipynb", "ch07/dezero3.py"),
         ask=["DeZero의 각 줄을 PyTorch와 나란히 비교해 줘"],
     ),
     lesson(
@@ -98,7 +98,7 @@ LESSONS = [
         predict="손실은 어떤 모양으로 줄어들까요? 노이즈 때문에 0까지 갈 수 있을까요?",
         experiments=[exp("은닉 뉴런 2개", [("model = TwoLayerNet(10, 1)", "model = TwoLayerNet(2, 1)")], "곡선을 얼마나 따라가는지")],
         trace=trace(seg("처음 3번의 학습", "for i in range(iters):", None, 32), hide=["x", "y", "t", "y_pred"], live={"loss = F.mean_squared_error(y, y_pred)": r"L = «loss.data»"}),
-        recorded=("07_neural_networks.ipynb", 9),
+        recorded=("07_neural_networks.ipynb", "ch07/dezero4.py"),
         ask=["은닉층 크기는 어떻게 정해?"],
     ),
     lesson(
@@ -132,7 +132,7 @@ LESSONS = [
         trace=trace(seg("첫 update", "if done:", None, 16), seg("목표에 도착했을 때의 update", "if done:", "done", 14), hide=["state_vec", "next_state", "qs"],
                     live={"target = self.gamma * next_q + reward": r"T = «reward» + «self.gamma»\times «(next_q.data if hasattr(next_q, 'data') and not isinstance(next_q, np.ndarray) else next_q)» = «(target.data if not isinstance(target, np.ndarray) else target)»",
                           "loss = F.mean_squared_error(target, q)": r"L = («(target.data if not isinstance(target, np.ndarray) else target)» - («q.data»))^2 = «loss.data»"}),
-        recorded=("07_neural_networks.ipynb", 11),
+        recorded=("07_neural_networks.ipynb", "ch07/q_learning_nn.py"),
         ask=["unchain()은 PyTorch의 무엇에 해당해?", "왜 상태를 (y, x) 숫자 두 개로 넣지 않고 원-핫으로 넣어?"],
     ),
 ]
