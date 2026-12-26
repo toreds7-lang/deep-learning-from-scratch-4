@@ -2,9 +2,10 @@
 __pycache__/
 submissions/
 results/
-tournament/data/
+/*.zip
 student/weights.pt
 student/*.zip
-# 학생에게 나누어 주는 파일과 예시의 가중치는 저장소에 넣습니다
+# 대회 프로그램과 참고 답안은 이 PC에만 둡니다. 저장소가 공개되어 있어서 학생도 볼 수 있습니다
+tournament/
+# 학생에게 나누어 주는 연습 상대의 가중치는 저장소에 넣습니다
 !student/bots/**/weights.pt
-!tournament/demo/**/weights.pt
